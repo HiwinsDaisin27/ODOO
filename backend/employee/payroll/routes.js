@@ -1,6 +1,7 @@
 import express from 'express';
 import { getDb } from '../../core/database/db.js';
 import { authenticateToken } from '../../core/security/middleware.js';
+import { sendSuccess, sendError } from '../../core/common/response.js';
 
 const router = express.Router();
 
@@ -36,10 +37,10 @@ router.get('/', (req, res) => {
       ]
     };
 
-    res.json(payrollData);
+    return sendSuccess(res, payrollData, 'Employee payroll details retrieved');
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Server error retrieving payroll history' });
+    return sendError(res, 'DB_ERROR', 'Server error retrieving payroll history', 500);
   }
 });
 

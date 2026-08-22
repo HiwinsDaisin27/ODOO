@@ -1,6 +1,7 @@
 import express from 'express';
 import { getDb } from '../../core/database/db.js';
 import { authenticateToken } from '../../core/security/middleware.js';
+import { sendSuccess, sendError } from '../../core/common/response.js';
 
 const router = express.Router();
 
@@ -29,10 +30,10 @@ router.get('/', (req, res) => {
       adminComment: r.adminComment || ''
     }));
 
-    res.json(history);
+    return sendSuccess(res, history, 'Leave application history');
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Server error retrieving leave history' });
+    return sendError(res, 'DB_ERROR', 'Server error retrieving leave history', 500);
   }
 });
 
@@ -50,7 +51,7 @@ router.post('/', (req, res) => {
   const leaveReason = remarks || reason || 'No remarks provided';
 
   if (!start_date || !end_date) {
-    return res.status(400).json({ error: 'start_date and end_date are required' });
+    return sendError(res, 'BAD_REQUEST', 'start_date and end_date are required', 400);
   }
 
   try {
@@ -60,20 +61,17 @@ router.post('/', (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDING')
     `).run(leaveId, userId, employeeId, leaveType, start_date, end_date, leaveReason);
 
-    res.status(201).json({
-      message: 'Leave application submitted successfully',
-      leave: {
-        id: leaveId,
-        type: leaveType.charAt(0) + leaveType.slice(1).toLowerCase() + ' Leave',
-        start_date,
-        end_date,
-        status: 'Pending',
-        remarks: leaveReason
-      }
-    });
+    return sendSuccess(res, {
+      id: leaveId,
+      type: leaveType.charAt(0) + leaveType.slice(1).toLowerCase() + ' Leave',
+      start_date,
+      end_date,
+      status: 'Pending',
+      remarks: leaveReason
+    }, 'Leave application submitted successfully', 201);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Server error submitting leave application' });
+    return sendError(res, 'DB_ERROR', 'Server error submitting leave application', 500);
   }
 });
 

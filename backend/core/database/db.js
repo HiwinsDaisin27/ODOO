@@ -101,53 +101,52 @@ export function getDb(customPath) {
     );
   `);
 
-  // Seed default records if empty
-  const userCount = db.prepare("SELECT COUNT(*) as count FROM users").get();
-  if (userCount.count === 0) {
-    console.log("Seeding SQLite database with default user profiles...");
-    db.exec(`
-      -- Default profiles & credentials (hashed password: 'password123' / 'Password123!')
-      INSERT OR IGNORE INTO users (id, employee_id, email, password_hash, role, is_email_verified) VALUES
-      ('u-1', 'EMP-001', 'admin@dayflow.com', '$2a$10$tZptpQYw2Vv/P6Q0dIuFke8fB/X2b.R79T0L2.fS7XJ/P5ZJ9bKmq', 'ADMIN', 1),
-      ('u-2', 'EMP-002', 'jane.smith@dayflow.com', '$2a$10$tZptpQYw2Vv/P6Q0dIuFke8fB/X2b.R79T0L2.fS7XJ/P5ZJ9bKmq', 'EMPLOYEE', 1),
-      ('u-3', 'EMP-003', 'hr@dayflow.com', '$2a$10$tZptpQYw2Vv/P6Q0dIuFke8fB/X2b.R79T0L2.fS7XJ/P5ZJ9bKmq', 'HR', 1),
-      ('u-4', 'EMP-004', 'bob.lee@dayflow.com', '$2a$10$tZptpQYw2Vv/P6Q0dIuFke8fB/X2b.R79T0L2.fS7XJ/P5ZJ9bKmq', 'EMPLOYEE', 1),
-      ('usr_emp_001', 'EMP-011', 'employee@dayflow.hr', '$2a$10$tZptpQYw2Vv/P6Q0dIuFke8fB/X2b.R79T0L2.fS7XJ/P5ZJ9bKmq', 'EMPLOYEE', 1),
-      ('usr_hr_002', 'EMP-012', 'hr@dayflow.hr', '$2a$10$tZptpQYw2Vv/P6Q0dIuFke8fB/X2b.R79T0L2.fS7XJ/P5ZJ9bKmq', 'HR', 1),
-      ('usr_admin_000', 'EMP-010', 'admin@dayflow.hr', '$2a$10$tZptpQYw2Vv/P6Q0dIuFke8fB/X2b.R79T0L2.fS7XJ/P5ZJ9bKmq', 'ADMIN', 1);
+  // Valid bcrypt hash for password: 'Password123!'
+  const validHash = '$2a$10$2CCkBu5iEXFHCB4pZs0emOSlaCqgID8LlyquMcMjpSwzG8yCnJ8n2';
 
-      INSERT OR IGNORE INTO employee_profiles (id, user_id, employee_id, first_name, last_name, department, designation) VALUES
-      ('prof_u-1', 'u-1', 'EMP-001', 'Alice', 'Johnson', 'Executive', 'Admin'),
-      ('prof_u-2', 'u-2', 'EMP-002', 'Jane', 'Smith', 'Engineering', 'Developer'),
-      ('prof_u-3', 'u-3', 'EMP-003', 'Robert', 'Davis', 'Human Resources', 'HR Officer'),
-      ('prof_u-4', 'u-4', 'EMP-004', 'Bob', 'Lee', 'Engineering', 'Developer'),
-      ('prof_usr_emp_001', 'usr_emp_001', 'EMP-011', 'Alex', 'Morgan', 'Engineering', 'Software Engineer'),
-      ('prof_usr_hr_002', 'usr_hr_002', 'EMP-012', 'Sarah', 'Jenkins', 'Human Resources', 'HR Officer'),
-      ('prof_usr_admin_000', 'usr_admin_000', 'EMP-010', 'System', 'Administrator', 'Executive', 'HR System Admin');
+  // Seed default records if empty or update invalid hashes
+  console.log("Seeding SQLite database with default user profiles...");
+  db.exec(`
+    INSERT OR REPLACE INTO users (id, employee_id, email, password_hash, role, is_email_verified) VALUES
+    ('u-1', 'EMP-001', 'admin@dayflow.com', '${validHash}', 'ADMIN', 1),
+    ('u-2', 'EMP-002', 'jane.smith@dayflow.com', '${validHash}', 'EMPLOYEE', 1),
+    ('u-3', 'EMP-003', 'hr@dayflow.com', '${validHash}', 'HR', 1),
+    ('u-4', 'EMP-004', 'bob.lee@dayflow.com', '${validHash}', 'EMPLOYEE', 1),
+    ('usr_emp_001', 'EMP-011', 'employee@dayflow.hr', '${validHash}', 'EMPLOYEE', 1),
+    ('usr_hr_002', 'EMP-012', 'hr@dayflow.hr', '${validHash}', 'HR', 1),
+    ('usr_admin_000', 'EMP-010', 'admin@dayflow.hr', '${validHash}', 'ADMIN', 1);
 
-      INSERT OR IGNORE INTO payrolls (id, user_id, employee_id, basic_salary, allowances, deductions, net_salary) VALUES
-      ('p-1', 'u-1', 'EMP-001', 8500, 2000, 800, 9700),
-      ('p-2', 'u-2', 'EMP-002', 6000, 1500, 500, 7000),
-      ('p-3', 'u-3', 'EMP-003', 5500, 1200, 400, 6300),
-      ('p-4', 'u-4', 'EMP-004', 4000, 800, 300, 4500),
-      ('p-5', 'usr_emp_001', 'EMP-011', 6000, 1500, 500, 7000),
-      ('p-6', 'usr_hr_002', 'EMP-012', 5500, 1200, 400, 6300),
-      ('p-7', 'usr_admin_000', 'EMP-010', 8500, 2000, 800, 9700);
+    INSERT OR IGNORE INTO employee_profiles (id, user_id, employee_id, first_name, last_name, department, designation) VALUES
+    ('prof_u-1', 'u-1', 'EMP-001', 'Alice', 'Johnson', 'Executive', 'Admin'),
+    ('prof_u-2', 'u-2', 'EMP-002', 'Jane', 'Smith', 'Engineering', 'Developer'),
+    ('prof_u-3', 'u-3', 'EMP-003', 'Robert', 'Davis', 'Human Resources', 'HR Officer'),
+    ('prof_u-4', 'u-4', 'EMP-004', 'Bob', 'Lee', 'Engineering', 'Developer'),
+    ('prof_usr_emp_001', 'usr_emp_001', 'EMP-011', 'Alex', 'Morgan', 'Engineering', 'Software Engineer'),
+    ('prof_usr_hr_002', 'usr_hr_002', 'EMP-012', 'Sarah', 'Jenkins', 'Human Resources', 'HR Officer'),
+    ('prof_usr_admin_000', 'usr_admin_000', 'EMP-010', 'System', 'Administrator', 'Executive', 'HR System Admin');
 
-      INSERT OR IGNORE INTO leave_requests (id, user_id, employee_id, leave_type, start_date, end_date, reason, status, admin_comments) VALUES
-      ('lv-1', 'u-2', 'EMP-002', 'SICK', '2026-08-25', '2026-08-26', 'Medical checkup appointment', 'PENDING', NULL),
-      ('lv-2', 'u-4', 'EMP-004', 'PAID', '2026-09-10', '2026-09-15', 'Family vacation', 'PENDING', NULL),
-      ('lv-3', 'u-2', 'EMP-002', 'UNPAID', '2026-08-10', '2026-08-11', 'Personal urgent work', 'APPROVED', 'Approved by Robert (HR)'),
-      ('lv-4', 'usr_emp_001', 'EMP-011', 'SICK', '2026-08-25', '2026-08-26', 'Medical checkup appointment', 'PENDING', NULL);
+    INSERT OR IGNORE INTO payrolls (id, user_id, employee_id, basic_salary, allowances, deductions, net_salary) VALUES
+    ('p-1', 'u-1', 'EMP-001', 8500, 2000, 800, 9700),
+    ('p-2', 'u-2', 'EMP-002', 6000, 1500, 500, 7000),
+    ('p-3', 'u-3', 'EMP-003', 5500, 1200, 400, 6300),
+    ('p-4', 'u-4', 'EMP-004', 4000, 800, 300, 4500),
+    ('p-5', 'usr_emp_001', 'EMP-011', 6000, 1500, 500, 7000),
+    ('p-6', 'usr_hr_002', 'EMP-012', 5500, 1200, 400, 6300),
+    ('p-7', 'usr_admin_000', 'EMP-010', 8500, 2000, 800, 9700);
 
-      INSERT OR IGNORE INTO attendance (id, user_id, employee_id, date, check_in, check_out, status, remarks) VALUES
-      ('att-1', 'u-1', 'EMP-001', '2026-08-22', '08:55:00', '17:30:00', 'PRESENT', 'On-time'),
-      ('att-2', 'u-2', 'EMP-002', '2026-08-22', '09:02:14', '18:05:43', 'PRESENT', 'On-time arrival'),
-      ('att-3', 'u-3', 'EMP-003', '2026-08-22', '08:45:00', '17:00:00', 'PRESENT', 'Early check-in'),
-      ('att-4', 'u-4', 'EMP-004', '2026-08-22', NULL, NULL, 'ABSENT', 'Unexcused absence'),
-      ('att-5', 'usr_emp_001', 'EMP-011', '2026-08-22', '09:02:14', '18:05:43', 'PRESENT', 'On-time arrival');
-    `);
-  }
+    INSERT OR IGNORE INTO leave_requests (id, user_id, employee_id, leave_type, start_date, end_date, reason, status, admin_comments) VALUES
+    ('lv-1', 'u-2', 'EMP-002', 'SICK', '2026-08-25', '2026-08-26', 'Medical checkup appointment', 'PENDING', NULL),
+    ('lv-2', 'u-4', 'EMP-004', 'PAID', '2026-09-10', '2026-09-15', 'Family vacation', 'PENDING', NULL),
+    ('lv-3', 'u-2', 'EMP-002', 'UNPAID', '2026-08-10', '2026-08-11', 'Personal urgent work', 'APPROVED', 'Approved by Robert (HR)'),
+    ('lv-4', 'usr_emp_001', 'EMP-011', 'SICK', '2026-08-25', '2026-08-26', 'Medical checkup appointment', 'PENDING', NULL);
+
+    INSERT OR IGNORE INTO attendance (id, user_id, employee_id, date, check_in, check_out, status, remarks) VALUES
+    ('att-1', 'u-1', 'EMP-001', '2026-08-22', '08:55:00', '17:30:00', 'PRESENT', 'On-time'),
+    ('att-2', 'u-2', 'EMP-002', '2026-08-22', '09:02:14', '18:05:43', 'PRESENT', 'On-time arrival'),
+    ('att-3', 'u-3', 'EMP-003', '2026-08-22', '08:45:00', '17:00:00', 'PRESENT', 'Early check-in'),
+    ('att-4', 'u-4', 'EMP-004', '2026-08-22', NULL, NULL, 'ABSENT', 'Unexcused absence'),
+    ('att-5', 'usr_emp_001', 'EMP-011', '2026-08-22', '09:02:14', '18:05:43', 'PRESENT', 'On-time arrival');
+  `);
 
   dbInstance = db;
   return db;

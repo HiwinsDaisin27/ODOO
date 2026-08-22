@@ -1,6 +1,7 @@
 import express from 'express';
 import { getDb } from '../../core/database/db.js';
 import { authenticateToken } from '../../core/security/middleware.js';
+import { sendSuccess, sendError } from '../../core/common/response.js';
 
 const router = express.Router();
 
@@ -23,13 +24,13 @@ router.get('/', (req, res) => {
     `).get(userId);
 
     if (!profile) {
-      return res.status(404).json({ error: 'Profile not found' });
+      return sendError(res, 'NOT_FOUND', 'Profile not found', 404);
     }
 
-    res.json(profile);
+    return sendSuccess(res, profile, 'Employee profile retrieved');
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Server error retrieving profile' });
+    return sendError(res, 'DB_ERROR', 'Server error retrieving profile', 500);
   }
 });
 
@@ -55,10 +56,10 @@ router.put('/', (req, res) => {
       WHERE u.id = ?
     `).get(userId);
 
-    res.json({ message: 'Profile updated successfully', ...updated });
+    return sendSuccess(res, updated, 'Profile updated successfully');
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Server error updating profile' });
+    return sendError(res, 'DB_ERROR', 'Server error updating profile', 500);
   }
 });
 

@@ -1,6 +1,7 @@
 import express from 'express';
 import { getDb } from '../../core/database/db.js';
 import { authenticateToken } from '../../core/security/middleware.js';
+import { sendSuccess, sendError } from '../../core/common/response.js';
 
 const router = express.Router();
 
@@ -18,21 +19,21 @@ router.get('/today', (req, res) => {
     `).get(userId, todayStr);
 
     if (!row) {
-      return res.json({
+      return sendSuccess(res, {
         status: 'Not Checked In',
         check_in: null,
         check_out: null
-      });
+      }, 'Today attendance status');
     }
 
-    res.json({
+    return sendSuccess(res, {
       status: row.status.charAt(0) + row.status.slice(1).toLowerCase(),
       check_in: row.check_in,
       check_out: row.check_out
-    });
+    }, 'Today attendance status');
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Server error fetching attendance' });
+    return sendError(res, 'DB_ERROR', 'Server error fetching attendance', 500);
   }
 });
 
@@ -58,10 +59,10 @@ router.get('/', (req, res) => {
       remarks: r.remarks || ''
     }));
 
-    res.json(history);
+    return sendSuccess(res, history, 'Attendance logs history');
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Server error fetching attendance history' });
+    return sendError(res, 'DB_ERROR', 'Server error fetching attendance history', 500);
   }
 });
 
@@ -88,14 +89,14 @@ router.post('/check-in', (req, res) => {
       `).run(attId, userId, employeeId, todayStr, nowTime);
     }
 
-    res.status(201).json({
+    return sendSuccess(res, {
       message: 'Checked in successfully',
       check_in: nowTime,
       status: 'Present'
-    });
+    }, 'Checked in successfully', 201);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Server error during check-in' });
+    return sendError(res, 'DB_ERROR', 'Server error during check-in', 500);
   }
 });
 
@@ -110,18 +111,18 @@ router.post('/check-out', (req, res) => {
     const existing = db.prepare('SELECT id FROM attendance WHERE user_id = ? AND date = ?').get(userId, todayStr);
 
     if (!existing) {
-      return res.status(400).json({ error: 'You must check in before checking out' });
+      return sendError(res, 'BAD_REQUEST', 'You must check in before checking out', 400);
     }
 
     db.prepare('UPDATE attendance SET check_out = ? WHERE id = ?').run(nowTime, existing.id);
 
-    res.json({
+    return sendSuccess(res, {
       message: 'Checked out successfully',
       check_out: nowTime
-    });
+    }, 'Checked out successfully');
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Server error during check-out' });
+    return sendError(res, 'DB_ERROR', 'Server error during check-out', 500);
   }
 });
 
