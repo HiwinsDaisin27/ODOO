@@ -22,12 +22,6 @@ export function SignIn({ onSwitchToSignUp }) {
     }
   };
 
-  const fillDemoAccount = (demoEmail) => {
-    setEmail(demoEmail);
-    setPassword('Password123!');
-    setError(null);
-  };
-
   return (
     <div className="auth-container">
       <div className="glass-card auth-box">
@@ -63,34 +57,24 @@ export function SignIn({ onSwitchToSignUp }) {
             />
           </div>
 
-          <button type="submit" className="btn-primary" disabled={loading} style={{ marginTop: '0.75rem' }}>
+          <button 
+            type="submit" 
+            className="btn-primary" 
+            disabled={loading} 
+            style={{ marginTop: '0.75rem', width: '100%', height: '44px', fontSize: '0.95rem', fontWeight: 700 }}
+          >
             {loading ? 'Authenticating...' : 'Sign In'}
           </button>
         </form>
 
         <div style={{ textAlign: 'center', marginTop: '1.25rem', fontSize: '0.875rem' }}>
-          <span style={{ color: 'var(--text-subtle)' }}>Don't have an account? </span>
+          <span style={{ color: 'var(--text-muted)' }}>Don't have an account? </span>
           <button
             onClick={onSwitchToSignUp}
-            style={{ background: 'none', border: 'none', color: 'var(--accent-cyan)', cursor: 'pointer', fontWeight: 600 }}
+            style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', fontWeight: 700 }}
           >
             Register Employee
           </button>
-        </div>
-
-        <div className="demo-accounts">
-          <div className="demo-title">⚡ Quick Seed Login (Testing)</div>
-          <div className="demo-grid">
-            <button className="demo-btn" onClick={() => fillDemoAccount('employee@dayflow.hr')}>
-              👤 Employee
-            </button>
-            <button className="demo-btn" onClick={() => fillDemoAccount('hr@dayflow.hr')}>
-              📋 HR Officer
-            </button>
-            <button className="demo-btn" onClick={() => fillDemoAccount('admin@dayflow.hr')}>
-              🛡️ Admin
-            </button>
-          </div>
         </div>
       </div>
     </div>

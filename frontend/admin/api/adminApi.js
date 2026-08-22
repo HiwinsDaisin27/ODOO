@@ -1,20 +1,11 @@
 /**
- * Dayflow Frontend API wrapper for Admin / HR operations (Agent 3 portion).
+ * Dayflow Frontend API wrapper for Admin / HR operations.
  * Configured to communicate with /api/v1/admin database endpoints.
- * Supports both real JWT sessions from AuthContext and role simulator bypass tokens.
+ * Uses real authenticated JWT session tokens.
  */
 
 const getHeaders = () => {
-  const activeRole = localStorage.getItem('dayflow_active_role');
-  let token = localStorage.getItem('token') || localStorage.getItem('dayflow_token');
-
-  // If role simulator is active or no JWT is present, fallback to simulator token
-  if (activeRole && !token) {
-    token = `test-${activeRole.toLowerCase()}`;
-  } else if (!token) {
-    token = `test-admin`;
-  }
-
+  const token = localStorage.getItem('token') || localStorage.getItem('dayflow_token');
   return {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${token}`
@@ -67,7 +58,7 @@ export const adminApi = {
     return fetch(`/api/v1/admin/attendance?${params.toString()}`, { headers: getHeaders() }).then(handleResponse);
   },
 
-  // Leave Approvals (Contract compliant)
+  // Leave Approvals
   getLeaveRequests: (status = '') => {
     const params = new URLSearchParams();
     if (status) params.append('status', status);
@@ -88,7 +79,7 @@ export const adminApi = {
       body: JSON.stringify({ requestId, status: 'REJECTED', adminComments })
     }).then(handleResponse),
 
-  // Payroll Management (Contract compliant)
+  // Payroll Management
   getPayroll: () =>
     fetch('/api/v1/admin/payroll', { headers: getHeaders() }).then(handleResponse),
 
