@@ -120,7 +120,7 @@ export default function EmployeePortal() {
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       
       {/* Sub Navigation Bar */}
-      <div className="glass-panel" style={{ padding: '12px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="glass-panel" style={{ padding: '12px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#ffffff', border: '1px solid #cbd5e1' }}>
         <div style={{ display: 'flex', gap: '8px' }}>
           {[
             { id: 'overview', label: 'Overview', icon: Clock },
@@ -140,9 +140,9 @@ export default function EmployeePortal() {
                   alignItems: 'center',
                   gap: '6px',
                   padding: '8px 14px',
-                  background: isActive ? 'var(--primary)' : 'transparent',
+                  background: isActive ? 'var(--primary)' : '#ffffff',
                   color: isActive ? '#ffffff' : 'var(--text-secondary)',
-                  border: 'none',
+                  border: isActive ? '1px solid var(--primary)' : '1px solid #cbd5e1',
                   borderRadius: 'var(--radius-sm)',
                   fontWeight: 600,
                   fontSize: '0.85rem',
@@ -167,7 +167,7 @@ export default function EmployeePortal() {
       </div>
 
       {loading ? (
-        <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
+        <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)', background: '#ffffff' }}>
           <RefreshCw size={24} className="animate-spin" style={{ marginBottom: '8px' }} />
           <p>Loading your portal information...</p>
         </div>
@@ -178,19 +178,19 @@ export default function EmployeePortal() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div className="admin-grid">
                 {/* Attendance Quick Card */}
-                <div className="glass-panel" style={{ padding: '20px' }}>
+                <div className="glass-panel" style={{ padding: '20px', background: '#ffffff', border: '1px solid #cbd5e1' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>TODAY'S ATTENDANCE</span>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700 }}>TODAY'S ATTENDANCE</span>
                     <span className={`badge ${todayAttendance?.status === 'Present' ? 'badge-present' : 'badge-absent'}`}>
                       {todayAttendance?.status || 'Not Checked In'}
                     </span>
                   </div>
 
                   <div style={{ marginBottom: '16px' }}>
-                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>
                       Check-in Time: <strong>{todayAttendance?.check_in || '--'}</strong>
                     </p>
-                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                    <p style={{ fontSize: '0.875rem', color: 'var(--text-primary)', marginTop: '4px' }}>
                       Check-out Time: <strong>{todayAttendance?.check_out || '--'}</strong>
                     </p>
                   </div>
@@ -213,7 +213,7 @@ export default function EmployeePortal() {
                       </button>
                     )}
                     {todayAttendance?.check_in && todayAttendance?.check_out && (
-                      <span style={{ fontSize: '0.8rem', color: 'var(--accent-emerald)', fontWeight: 600 }}>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--secondary)', fontWeight: 700 }}>
                         ✓ Workday Completed
                       </span>
                     )}
@@ -221,8 +221,8 @@ export default function EmployeePortal() {
                 </div>
 
                 {/* Salary Summary Card */}
-                <div className="glass-panel" style={{ padding: '20px' }}>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>MY NET SALARY</span>
+                <div className="glass-panel" style={{ padding: '20px', background: '#ffffff', border: '1px solid #cbd5e1' }}>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700 }}>MY NET SALARY</span>
                   <p style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--primary)', marginTop: '8px', marginBottom: '4px' }}>
                     ${payrollData?.net_salary?.toLocaleString() || '0'} <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--text-muted)' }}>/ mo</span>
                   </p>
@@ -232,8 +232,8 @@ export default function EmployeePortal() {
                 </div>
 
                 {/* Leave Requests Summary Card */}
-                <div className="glass-panel" style={{ padding: '20px' }}>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>TOTAL LEAVE APPLICATIONS</span>
+                <div className="glass-panel" style={{ padding: '20px', background: '#ffffff', border: '1px solid #cbd5e1' }}>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700 }}>TOTAL LEAVE APPLICATIONS</span>
                   <p style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '8px', marginBottom: '4px' }}>
                     {leaveHistory.length}
                   </p>
@@ -244,17 +244,17 @@ export default function EmployeePortal() {
               </div>
 
               {/* Recent Leave Requests Preview */}
-              <div className="glass-panel" style={{ padding: '20px' }}>
+              <div className="glass-panel" style={{ padding: '20px', background: '#ffffff', border: '1px solid #cbd5e1' }}>
                 <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '14px' }}>Recent Leave Applications</h3>
                 <div className="data-table-container">
                   <table className="data-table">
                     <thead>
                       <tr>
-                        <th>Type</th>
-                        <th>Dates</th>
-                        <th>Reason</th>
-                        <th>Status</th>
-                        <th>Admin Comment</th>
+                        <th style={{ width: '20%' }}>Type</th>
+                        <th style={{ width: '25%' }}>Dates</th>
+                        <th style={{ width: '25%' }}>Reason</th>
+                        <th style={{ width: '15%', textAlign: 'center' }}>Status</th>
+                        <th style={{ width: '15%' }}>Admin Comment</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -263,7 +263,7 @@ export default function EmployeePortal() {
                           <td><strong>{l.type}</strong></td>
                           <td>{l.start_date} to {l.end_date}</td>
                           <td style={{ fontStyle: 'italic', fontSize: '0.8rem' }}>"{l.remarks}"</td>
-                          <td>
+                          <td style={{ textAlign: 'center' }}>
                             <span className={`badge ${l.status === 'Approved' ? 'badge-present' : l.status === 'Rejected' ? 'badge-absent' : 'badge-halfday'}`}>
                               {l.status}
                             </span>
@@ -287,7 +287,7 @@ export default function EmployeePortal() {
 
           {/* TAB 2: MY PROFILE */}
           {activeTab === 'profile' && (
-            <div className="glass-panel" style={{ padding: '24px', maxWidth: '650px' }}>
+            <div className="glass-panel" style={{ padding: '24px', maxWidth: '650px', background: '#ffffff', border: '1px solid #cbd5e1' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                 <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Employee Profile</h3>
                 {!editProfile && (
@@ -306,35 +306,35 @@ export default function EmployeePortal() {
               {!editProfile ? (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', fontSize: '0.9rem' }}>
                   <div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>FULL NAME</span>
-                    <p style={{ fontWeight: 700, marginTop: '2px' }}>{profile?.name || user?.email}</p>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>FULL NAME</span>
+                    <p style={{ fontWeight: 700, marginTop: '2px', color: 'var(--text-primary)' }}>{profile?.name || user?.email}</p>
                   </div>
                   <div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>EMPLOYEE ID</span>
-                    <p style={{ fontWeight: 700, marginTop: '2px' }}>{profile?.employeeId || user?.employeeId}</p>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>EMPLOYEE ID</span>
+                    <p style={{ fontWeight: 700, marginTop: '2px', color: 'var(--primary)' }}>{profile?.employeeId || user?.employeeId}</p>
                   </div>
                   <div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>EMAIL ADDRESS</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>EMAIL ADDRESS</span>
                     <p style={{ marginTop: '2px' }}>{profile?.email || user?.email}</p>
                   </div>
                   <div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>ROLE / PRIVILEGE</span>
-                    <p style={{ marginTop: '2px', fontWeight: 600, color: 'var(--primary)' }}>{profile?.role || user?.role}</p>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>ROLE / PRIVILEGE</span>
+                    <p style={{ marginTop: '2px', fontWeight: 700, color: 'var(--primary)' }}>{profile?.role || user?.role}</p>
                   </div>
                   <div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>DEPARTMENT</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>DEPARTMENT</span>
                     <p style={{ marginTop: '2px' }}>{profile?.department || 'Engineering'}</p>
                   </div>
                   <div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>POSITION</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>POSITION</span>
                     <p style={{ marginTop: '2px' }}>{profile?.job_title || 'Developer'}</p>
                   </div>
                   <div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>PHONE</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>PHONE</span>
                     <p style={{ marginTop: '2px' }}>{profile?.phone || '--'}</p>
                   </div>
                   <div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>ADDRESS</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>ADDRESS</span>
                     <p style={{ marginTop: '2px' }}>{profile?.address || '--'}</p>
                   </div>
                 </div>
@@ -375,7 +375,7 @@ export default function EmployeePortal() {
 
           {/* TAB 3: ATTENDANCE HISTORY */}
           {activeTab === 'attendance' && (
-            <div className="glass-panel" style={{ padding: '20px' }}>
+            <div className="glass-panel" style={{ padding: '20px', background: '#ffffff', border: '1px solid #cbd5e1' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>My Attendance Logs</h3>
                 <div style={{ display: 'flex', gap: '10px' }}>
@@ -396,11 +396,11 @@ export default function EmployeePortal() {
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>Date</th>
-                      <th>Check In Time</th>
-                      <th>Check Out Time</th>
-                      <th>Status</th>
-                      <th>Remarks</th>
+                      <th style={{ width: '20%' }}>Date</th>
+                      <th style={{ width: '20%' }}>Check In Time</th>
+                      <th style={{ width: '20%' }}>Check Out Time</th>
+                      <th style={{ width: '15%', textAlign: 'center' }}>Status</th>
+                      <th style={{ width: '25%' }}>Remarks</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -409,7 +409,7 @@ export default function EmployeePortal() {
                         <td><strong>{att.date}</strong></td>
                         <td>{att.check_in}</td>
                         <td>{att.check_out}</td>
-                        <td>
+                        <td style={{ textAlign: 'center' }}>
                           <span className={`badge ${att.status === 'Present' ? 'badge-present' : 'badge-absent'}`}>
                             {att.status}
                           </span>
@@ -434,7 +434,7 @@ export default function EmployeePortal() {
           {activeTab === 'leave' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {/* Leave Application Form */}
-              <div className="glass-panel" style={{ padding: '24px', maxWidth: '650px' }}>
+              <div className="glass-panel" style={{ padding: '24px', maxWidth: '650px', background: '#ffffff', border: '1px solid #cbd5e1' }}>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '14px' }}>Apply for Time Off</h3>
                 
                 {leaveMessage && (
@@ -499,17 +499,17 @@ export default function EmployeePortal() {
               </div>
 
               {/* Leave Application History */}
-              <div className="glass-panel" style={{ padding: '20px' }}>
+              <div className="glass-panel" style={{ padding: '20px', background: '#ffffff', border: '1px solid #cbd5e1' }}>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '14px' }}>My Leave Application Queue</h3>
                 <div className="data-table-container">
                   <table className="data-table">
                     <thead>
                       <tr>
-                        <th>Leave Type</th>
-                        <th>Duration</th>
-                        <th>Reason</th>
-                        <th>Status</th>
-                        <th>Admin Comment</th>
+                        <th style={{ width: '20%' }}>Leave Type</th>
+                        <th style={{ width: '25%' }}>Duration</th>
+                        <th style={{ width: '25%' }}>Reason</th>
+                        <th style={{ width: '15%', textAlign: 'center' }}>Status</th>
+                        <th style={{ width: '15%' }}>Admin Comment</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -518,7 +518,7 @@ export default function EmployeePortal() {
                           <td><strong>{l.type}</strong></td>
                           <td>{l.start_date} to {l.end_date}</td>
                           <td style={{ fontStyle: 'italic', fontSize: '0.85rem' }}>"{l.remarks}"</td>
-                          <td>
+                          <td style={{ textAlign: 'center' }}>
                             <span className={`badge ${l.status === 'Approved' ? 'badge-present' : l.status === 'Rejected' ? 'badge-absent' : 'badge-halfday'}`}>
                               {l.status}
                             </span>
@@ -543,29 +543,29 @@ export default function EmployeePortal() {
           {/* TAB 5: PAYROLL & SALARY */}
           {activeTab === 'payroll' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div className="glass-panel" style={{ padding: '24px' }}>
+              <div className="glass-panel" style={{ padding: '24px', background: '#ffffff', border: '1px solid #cbd5e1' }}>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px' }}>Salary Structure & Compensation</h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-                  <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>BASIC SALARY</span>
-                    <p style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: '4px' }}>
+                  <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>BASIC SALARY</span>
+                    <p style={{ fontSize: '1.4rem', fontWeight: 800, marginTop: '4px', color: 'var(--text-primary)' }}>
                       ${payrollData?.base_salary?.toLocaleString() || '0'}
                     </p>
                   </div>
                   <div style={{ background: '#ecfdf5', padding: '16px', borderRadius: '8px', border: '1px solid #a7f3d0' }}>
-                    <span style={{ fontSize: '0.75rem', color: '#047857', fontWeight: 600 }}>ALLOWANCES</span>
-                    <p style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: '4px', color: '#047857' }}>
+                    <span style={{ fontSize: '0.75rem', color: '#047857', fontWeight: 700 }}>ALLOWANCES</span>
+                    <p style={{ fontSize: '1.4rem', fontWeight: 800, marginTop: '4px', color: '#047857' }}>
                       +${payrollData?.allowances?.toLocaleString() || '0'}
                     </p>
                   </div>
                   <div style={{ background: '#fef2f2', padding: '16px', borderRadius: '8px', border: '1px solid #fecdd3' }}>
-                    <span style={{ fontSize: '0.75rem', color: '#b91c1c', fontWeight: 600 }}>DEDUCTIONS</span>
-                    <p style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: '4px', color: '#b91c1c' }}>
+                    <span style={{ fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>DEDUCTIONS</span>
+                    <p style={{ fontSize: '1.4rem', fontWeight: 800, marginTop: '4px', color: '#b91c1c' }}>
                       -${payrollData?.deductions?.toLocaleString() || '0'}
                     </p>
                   </div>
                   <div style={{ background: '#e0e7ff', padding: '16px', borderRadius: '8px', border: '1px solid #c7d2fe' }}>
-                    <span style={{ fontSize: '0.75rem', color: '#4338ca', fontWeight: 600 }}>NET PAYABLE SALARY</span>
+                    <span style={{ fontSize: '0.75rem', color: '#4338ca', fontWeight: 700 }}>NET PAYABLE SALARY</span>
                     <p style={{ fontSize: '1.4rem', fontWeight: 800, marginTop: '4px', color: '#4338ca' }}>
                       ${payrollData?.net_salary?.toLocaleString() || '0'}
                     </p>
@@ -573,16 +573,16 @@ export default function EmployeePortal() {
                 </div>
               </div>
 
-              <div className="glass-panel" style={{ padding: '20px' }}>
+              <div className="glass-panel" style={{ padding: '20px', background: '#ffffff', border: '1px solid #cbd5e1' }}>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '14px' }}>Salary Paystub History</h3>
                 <div className="data-table-container">
                   <table className="data-table">
                     <thead>
                       <tr>
-                        <th>Pay Period</th>
-                        <th>Pay Date</th>
-                        <th>Net Amount</th>
-                        <th>Status</th>
+                        <th style={{ width: '25%' }}>Pay Period</th>
+                        <th style={{ width: '25%' }}>Pay Date</th>
+                        <th style={{ width: '25%', textAlign: 'right' }}>Net Amount</th>
+                        <th style={{ width: '25%', textAlign: 'center' }}>Status</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -590,8 +590,8 @@ export default function EmployeePortal() {
                         <tr key={idx}>
                           <td><strong>{p.month}</strong></td>
                           <td>{p.date}</td>
-                          <td style={{ fontWeight: 700, color: 'var(--primary)' }}>${p.net_pay.toLocaleString()}</td>
-                          <td><span className="badge badge-present">{p.status}</span></td>
+                          <td style={{ fontWeight: 700, color: 'var(--primary)', textAlign: 'right' }}>${p.net_pay.toLocaleString()}</td>
+                          <td style={{ textAlign: 'center' }}><span className="badge badge-present">{p.status}</span></td>
                         </tr>
                       ))}
                     </tbody>
