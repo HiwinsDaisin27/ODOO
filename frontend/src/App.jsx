@@ -1,17 +1,7 @@
 import React from 'react';
-<<<<<<< HEAD
-import AdminDashboard from '../admin/AdminDashboard';
-
-export default function App() {
-  return (
-    <div style={{ minHeight: '100vh', padding: '24px' }}>
-      <AdminDashboard />
-    </div>
-  );
-}
-=======
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
+import AdminDashboard from '../admin/AdminDashboard';
 import Dashboard from '../employee/dashboard/Dashboard';
 import Profile from '../employee/profile/Profile';
 import Attendance from '../employee/attendance/Attendance';
@@ -31,7 +21,8 @@ function App() {
           <Route path="/employee/leave" element={<Leave />} />
           <Route path="/employee/payroll" element={<Payroll />} />
           
-          {/* Agent 3 (Admin) and Agent 1 (Auth) routes would be added here in integration */}
+          {/* Agent 3 (Admin) Integration routes */}
+          <Route path="/admin/*" element={<AdminDashboard />} />
         </Routes>
       </div>
     </Router>
@@ -39,4 +30,3 @@ function App() {
 }
 
 export default App;
->>>>>>> origin/feature/agent-2-employee-module

@@ -1,30 +1,29 @@
-const { getDb } = require('../../core/database/db');
+import { getDb } from '../../core/database/db.js';
 
 /**
  * Get all employees from SQLite users table with optional search query and role filters.
  */
-const getEmployees = (req, res) => {
+export function getEmployees(req, res) {
   const db = getDb();
   const { query } = req.query;
 
   let sql = `
-    SELECT u.id, u.email, u.role, u.name, p.employee_id as employeeId, p.basic_salary as basicSalary 
+    SELECT u.id, u.email, u.role, (ep.first_name || ' ' || ep.last_name) as name, 
+           p.employee_id as employeeId, p.basic_salary as basicSalary 
     FROM users u
+    LEFT JOIN employee_profiles ep ON u.id = ep.user_id
     LEFT JOIN payrolls p ON u.id = p.user_id
   `;
   const params = [];
 
   if (query) {
-    sql += " WHERE u.name LIKE ? OR u.email LIKE ? OR p.employee_id LIKE ?";
+    sql += " WHERE ep.first_name LIKE ? OR ep.last_name LIKE ? OR u.email LIKE ? OR p.employee_id LIKE ?";
     const likeVal = `%${query}%`;
-    params.push(likeVal, likeVal, likeVal);
+    params.push(likeVal, likeVal, likeVal, likeVal);
   }
 
-  db.all(sql, params, (err, rows) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ error: 'Server error retrieving employees list' });
-    }
+  try {
+    const rows = db.prepare(sql).all(...params);
     
     // Format response matching front-end expectations
     const formatted = rows.map(r => ({
@@ -40,29 +39,31 @@ const getEmployees = (req, res) => {
     }));
 
     res.json(formatted);
-  });
-};
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error retrieving employees list' });
+  }
+}
 
 /**
  * Get detailed employee profile.
  */
-const getEmployeeById = (req, res) => {
+export function getEmployeeById(req, res) {
   const db = getDb();
   const { id } = req.params;
 
   const sql = `
-    SELECT u.id, u.email, u.role, u.name, p.employee_id as employeeId, 
+    SELECT u.id, u.email, u.role, (ep.first_name || ' ' || ep.last_name) as name, 
+           p.employee_id as employeeId, 
            p.basic_salary as basicSalary, p.allowances, p.deductions, p.net_salary as netSalary
     FROM users u
+    LEFT JOIN employee_profiles ep ON u.id = ep.user_id
     LEFT JOIN payrolls p ON u.id = p.user_id
     WHERE u.id = ?
   `;
 
-  db.get(sql, [id], (err, row) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ error: 'Server error retrieving employee profile' });
-    }
+  try {
+    const row = db.prepare(sql).get(id);
     if (!row) {
       return res.status(404).json({ error: 'Employee not found' });
     }
@@ -86,13 +87,16 @@ const getEmployeeById = (req, res) => {
         netSalary: row.netSalary || 0
       }
     });
-  });
-};
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error retrieving employee profile' });
+  }
+}
 
 /**
  * Update administrative fields (role / status / position / department).
  */
-const updateEmployee = (req, res) => {
+export function updateEmployee(req, res) {
   const db = getDb();
   const { id } = req.params;
   const { role } = req.body;
@@ -101,38 +105,37 @@ const updateEmployee = (req, res) => {
     return res.status(400).json({ error: 'Role parameter is required' });
   }
 
-  db.run("UPDATE users SET role = ? WHERE id = ?", [role, id], function(err) {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ error: 'Server error updating employee' });
-    }
+  try {
+    db.prepare("UPDATE users SET role = ? WHERE id = ?").run(role, id);
     
     // Fetch updated record
-    db.get("SELECT * FROM users WHERE id = ?", [id], (err, row) => {
-      if (err || !row) {
-        return res.status(500).json({ error: 'Server error retrieving updated record' });
+    const row = db.prepare(`
+      SELECT u.id, u.email, u.role, (ep.first_name || ' ' || ep.last_name) as name
+      FROM users u
+      LEFT JOIN employee_profiles ep ON u.id = ep.user_id
+      WHERE u.id = ?
+    `).get(id);
+    
+    if (!row) {
+      return res.status(500).json({ error: 'Server error retrieving updated record' });
+    }
+
+    res.json({
+      message: 'Employee updated successfully',
+      employee: {
+        id: row.id,
+        employeeId: 'EMP-000',
+        name: row.name || 'Anonymous',
+        email: row.email,
+        department: row.role === 'ADMIN' || row.role === 'HR' ? 'Human Resources' : 'Engineering',
+        position: row.role === 'ADMIN' ? 'Chief HR Officer' : 'Staff Member',
+        role: row.role,
+        status: 'Active',
+        joinedDate: '2024-01-01'
       }
-
-      res.json({
-        message: 'Employee updated successfully',
-        employee: {
-          id: row.id,
-          employeeId: 'EMP-000',
-          name: row.name,
-          email: row.email,
-          department: row.role === 'ADMIN' || row.role === 'HR' ? 'Human Resources' : 'Engineering',
-          position: row.role === 'ADMIN' ? 'Chief HR Officer' : 'Staff Member',
-          role: row.role,
-          status: 'Active',
-          joinedDate: '2024-01-01'
-        }
-      });
     });
-  });
-};
-
-module.exports = {
-  getEmployees,
-  getEmployeeById,
-  updateEmployee
-};
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error updating employee' });
+  }
+}

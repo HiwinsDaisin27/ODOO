@@ -1,16 +1,15 @@
-const express = require('express');
+import express from 'express';
+import { authenticateToken, requireRole } from '../core/security/middleware.js';
+import * as employeeCtrl from './employees/employeeAdminController.js';
+import * as attendanceCtrl from './attendance/attendanceAdminController.js';
+import * as leaveCtrl from './leave/leaveAdminController.js';
+import * as payrollCtrl from './payroll/payrollAdminController.js';
+
 const router = express.Router();
-
-const { authenticateToken, requireAdmin } = require('../core/security/authMiddleware');
-
-const employeeCtrl = require('./employees/employeeAdminController');
-const attendanceCtrl = require('./attendance/attendanceAdminController');
-const leaveCtrl = require('./leave/leaveAdminController');
-const payrollCtrl = require('./payroll/payrollAdminController');
 
 // Secure all admin endpoints with token authentication & elevate checks (Admin or HR)
 router.use(authenticateToken);
-router.use(requireAdmin);
+router.use(requireRole(['ADMIN', 'HR']));
 
 // Analytics API
 router.get('/analytics/summary', payrollCtrl.getAnalyticsSummary);
@@ -53,4 +52,4 @@ router.put('/payroll/:employeeId', (req, res, next) => {
   payrollCtrl.updateSalaryStructure(req, res, next);
 });
 
-module.exports = router;
+export default router;

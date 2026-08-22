@@ -1,17 +1,19 @@
-const { getDb } = require('../../core/database/db');
+import { getDb } from '../../core/database/db.js';
 
 /**
  * Retrieve org-wide attendance logs from SQLite attendance table.
  */
-const getAttendance = (req, res) => {
+export function getAttendance(req, res) {
   const db = getDb();
   const { date, employeeId, status } = req.query;
 
   let sql = `
     SELECT a.id, a.employee_id as employeeId, a.date, a.check_in as checkIn, 
-           a.check_out as checkOut, a.status, a.remarks, u.name 
+           a.check_out as checkOut, a.status, a.remarks, 
+           (ep.first_name || ' ' || ep.last_name) as name 
     FROM attendance a
     JOIN users u ON a.user_id = u.id
+    LEFT JOIN employee_profiles ep ON u.id = ep.user_id
   `;
   const params = [];
   const filters = [];
@@ -35,11 +37,8 @@ const getAttendance = (req, res) => {
     sql += " WHERE " + filters.join(" AND ");
   }
 
-  db.all(sql, params, (err, rows) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ error: 'Server error retrieving attendance records' });
-    }
+  try {
+    const rows = db.prepare(sql).all(...params);
     
     // Format status uppercase to capitalization for frontend display
     const formatted = rows.map(r => ({
@@ -54,9 +53,8 @@ const getAttendance = (req, res) => {
     }));
 
     res.json(formatted);
-  });
-};
-
-module.exports = {
-  getAttendance
-};
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error retrieving attendance records' });
+  }
+}

@@ -1,11 +1,15 @@
-const fs = require('fs');
-const path = require('path');
-const app = require('../../server');
-const { initDb } = require('../../backend/core/database/db');
-const authTests = require('./auth_authorization.test');
-const employeeTests = require('./employee_admin.test');
-const leaveTests = require('./leave_approval.test');
-const payrollTests = require('./payroll_admin.test');
+process.env.NODE_ENV = 'test';
+
+import fs from 'fs';
+import path from 'path';
+import { getDb } from '../../backend/core/database/db.js';
+import * as authTests from './auth_authorization.test.js';
+import * as employeeTests from './employee_admin.test.js';
+import * as leaveTests from './leave_approval.test.js';
+import * as payrollTests from './payroll_admin.test.js';
+
+// Dynamically import the Express app to ensure process.env.NODE_ENV is set before evaluation
+const { default: app } = await import('../../backend/server.js');
 
 const runAllTests = async () => {
   console.log('==================================================');
@@ -13,7 +17,7 @@ const runAllTests = async () => {
   console.log('==================================================\n');
 
   // Clean SQLite database file before running tests to prevent test state contamination
-  const dbPath = path.resolve(__dirname, '../../backend/data/dayflow.db');
+  const dbPath = path.resolve(process.cwd(), 'dayflow.db');
   if (fs.existsSync(dbPath)) {
     try {
       fs.unlinkSync(dbPath);
@@ -24,8 +28,8 @@ const runAllTests = async () => {
   }
 
   try {
-    // Await full SQLite initialization & seeding before starting test server
-    await initDb();
+    // Await SQLite initialization & seeding before starting test server
+    getDb();
     console.log('SQLite database fully initialized for testing.');
   } catch (err) {
     console.error('Database initialization failed:', err);

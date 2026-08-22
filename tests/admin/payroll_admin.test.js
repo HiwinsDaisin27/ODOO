@@ -1,6 +1,6 @@
-const { makeRequest, assertEqual } = require('./test_helper');
+import { makeRequest, assertEqual } from './test_helper.js';
 
-const run = async () => {
+export const run = async () => {
   console.log('  Running payroll and salary structure tests...');
 
   // 1. Retrieve all payroll configurations
@@ -25,5 +25,3 @@ const run = async () => {
 
   console.log('  ✅ Payroll and salary structure tests passed!');
 };
-
-module.exports = { run };

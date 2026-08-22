@@ -1,7 +1,6 @@
-<<<<<<< HEAD
 # Dayflow HRMS — Admin/HR API Contract
 
-This document outlines the API contracts for the administrative and HR operations of the Dayflow Human Resource Management System. All endpoints in this document are prefixed with `/api/admin` and require an authorized token with either the `ADMIN` or `HR` role.
+This document outlines the API contracts for the administrative and HR operations of the Dayflow Human Resource Management System. All endpoints in this document are prefixed with `/api/v1/admin` and require an authorized token with either the `ADMIN` or `HR` role.
 
 ---
 
@@ -33,151 +32,11 @@ Occurs if the authenticated user has a role of `EMPLOYEE` and attempts to access
 
 ---
 
-## 1. Administrative Analytics
+## Endpoints Exposed by Admin Module (Agent 3):
 
-### `GET /api/admin/analytics/summary`
-Retrieves a high-level summary of organization-wide KPIs.
+### 1. Leave & Time-Off Approvals
 
-* **Method**: `GET`
-* **Auth Required**: Yes (`ADMIN` or `HR`)
-* **Request Params**: None
-* **Success Response (200 OK)**:
-```json
-{
-  "totalEmployees": 12,
-  "presentToday": 9,
-  "pendingLeaves": 3,
-  "monthlyPayrollOutlay": 48500
-}
-```
-
----
-
-## 2. Employee Directory Management
-
-### `GET /api/admin/employees`
-Lists and searches all employees in the system.
-
-* **Method**: `GET`
-* **Auth Required**: Yes (`ADMIN` or `HR`)
-* **Query Parameters**:
-  - `query` (optional): search by name, email, or employee ID.
-  - `department` (optional): filter by department name.
-* **Success Response (200 OK)**:
-```json
-[
-  {
-    "id": "u-2",
-    "employeeId": "EMP-002",
-    "name": "Jane Smith",
-    "email": "jane.smith@dayflow.com",
-    "department": "Engineering",
-    "position": "Senior Developer",
-    "role": "EMPLOYEE",
-    "status": "Active",
-    "joinedDate": "2024-02-15"
-  }
-]
-```
-
----
-
-### `GET /api/admin/employees/:id`
-Retrieves full details of a specific employee, including contact details and salary structure.
-
-* **Method**: `GET`
-* **Auth Required**: Yes (`ADMIN` or `HR`)
-* **Success Response (200 OK)**:
-```json
-{
-  "id": "u-2",
-  "employeeId": "EMP-002",
-  "name": "Jane Smith",
-  "email": "jane.smith@dayflow.com",
-  "phone": "+1 555-0198",
-  "address": "456 Oak Ave, Seattle, WA",
-  "department": "Engineering",
-  "position": "Senior Developer",
-  "role": "EMPLOYEE",
-  "status": "Active",
-  "joinedDate": "2024-02-15",
-  "salaryStructure": {
-    "basicSalary": 6000,
-    "allowances": 1500,
-    "deductions": 500,
-    "netSalary": 7000
-  }
-}
-```
-
----
-
-### `PUT /api/admin/employees/:id`
-Updates administrative and job properties of an employee. Regular employees cannot update these fields.
-
-* **Method**: `PUT`
-* **Auth Required**: Yes (`ADMIN` or `HR`)
-* **Request Body**:
-```json
-{
-  "department": "Product",
-  "position": "Lead Manager",
-  "role": "HR",
-  "status": "Active"
-}
-```
-* **Success Response (200 OK)**:
-```json
-{
-  "message": "Employee updated successfully",
-  "employee": {
-    "id": "u-2",
-    "employeeId": "EMP-002",
-    "name": "Jane Smith",
-    "email": "jane.smith@dayflow.com",
-    "department": "Product",
-    "position": "Lead Manager",
-    "role": "HR",
-    "status": "Active",
-    "joinedDate": "2024-02-15"
-  }
-}
-```
-
----
-
-## 3. Organization-Wide Attendance
-
-### `GET /api/admin/attendance`
-Retrieves daily or weekly attendance logs for all employees.
-
-* **Method**: `GET`
-* **Auth Required**: Yes (`ADMIN` or `HR`)
-* **Query Parameters**:
-  - `date` (optional): Filter for specific day (YYYY-MM-DD). Defaults to current date if not specified.
-  - `employeeId` (optional): Filter by a specific employee's code.
-  - `status` (optional): Filter by status (`Present`, `Absent`, `Half-day`, `Leave`).
-* **Success Response (200 OK)**:
-```json
-[
-  {
-    "id": "att-1",
-    "employeeId": "EMP-002",
-    "name": "Jane Smith",
-    "date": "2026-08-22",
-    "checkIn": "09:02:14",
-    "checkOut": "18:05:43",
-    "status": "Present",
-    "remarks": "On-time arrival"
-  }
-]
-```
-
----
-
-## 4. Leave & Time-Off Approvals
-
-### `GET /api/admin/leave`
+#### `GET /api/v1/admin/leave/requests`
 Retrieves the queue of all leave requests, allowing admins to view pending applications.
 
 * **Method**: `GET`
@@ -189,38 +48,38 @@ Retrieves the queue of all leave requests, allowing admins to view pending appli
 [
   {
     "id": "lv-1",
-    "employeeId": "EMP-002",
-    "name": "Jane Smith",
+    "userId": "usr_emp_001",
+    "employeeId": "EMP-011",
+    "name": "Alex Morgan",
     "leaveType": "Sick",
     "startDate": "2026-08-25",
     "endDate": "2026-08-26",
-    "status": "Pending",
     "remarks": "Medical checkup appointment",
+    "status": "Pending",
     "adminComment": null
   }
 ]
 ```
 
----
+#### `POST /api/v1/admin/leave/approval`
+Approves or Rejects a pending leave request and registers an admin decision note.
 
-### `PUT /api/admin/leave/:id/approve`
-Approves a pending leave request and registers an admin decision note.
-
-* **Method**: `PUT`
+* **Method**: `POST`
 * **Auth Required**: Yes (`ADMIN` or `HR`)
 * **Request Body**:
 ```json
 {
-  "adminComment": "Approved. Please handover critical tasks before leaving."
+  "requestId": "lv-1",
+  "status": "APPROVED",
+  "adminComments": "Approved. Please handover critical tasks before leaving."
 }
 ```
 * **Success Response (200 OK)**:
 ```json
 {
-  "message": "Leave request approved successfully",
+  "message": "Leave request status updated successfully",
   "leaveRequest": {
     "id": "lv-1",
-    "employeeId": "EMP-002",
     "status": "Approved",
     "adminComment": "Approved. Please handover critical tasks before leaving."
   }
@@ -229,35 +88,9 @@ Approves a pending leave request and registers an admin decision note.
 
 ---
 
-### `PUT /api/admin/leave/:id/reject`
-Rejects a pending leave request and documents the reason.
+### 2. Payroll & Salary Structures
 
-* **Method**: `PUT`
-* **Auth Required**: Yes (`ADMIN` or `HR`)
-* **Request Body**:
-```json
-{
-  "adminComment": "Rejected due to system launch window overlap."
-}
-```
-* **Success Response (200 OK)**:
-```json
-{
-  "message": "Leave request rejected successfully",
-  "leaveRequest": {
-    "id": "lv-1",
-    "employeeId": "EMP-002",
-    "status": "Rejected",
-    "adminComment": "Rejected due to system launch window overlap."
-  }
-}
-```
-
----
-
-## 5. Payroll & Salary Structures
-
-### `GET /api/admin/payroll`
+#### `GET /api/v1/admin/payroll`
 Retrieves current salary structures and payroll details for all active employees.
 
 * **Method**: `GET`
@@ -266,8 +99,8 @@ Retrieves current salary structures and payroll details for all active employees
 ```json
 [
   {
-    "employeeId": "EMP-002",
-    "name": "Jane Smith",
+    "employeeId": "EMP-011",
+    "name": "Alex Morgan",
     "department": "Engineering",
     "basicSalary": 6000,
     "allowances": 1500,
@@ -278,9 +111,7 @@ Retrieves current salary structures and payroll details for all active employees
 ]
 ```
 
----
-
-### `PUT /api/admin/payroll/:employeeId`
+#### `PUT /api/v1/admin/payroll/salary-structure`
 Updates the salary structure variables for a specified employee. The net salary is automatically recomputed on submission.
 
 * **Method**: `PUT`
@@ -288,6 +119,7 @@ Updates the salary structure variables for a specified employee. The net salary 
 * **Request Body**:
 ```json
 {
+  "employeeId": "EMP-011",
   "basicSalary": 6500,
   "allowances": 1800,
   "deductions": 600
@@ -298,7 +130,7 @@ Updates the salary structure variables for a specified employee. The net salary 
 {
   "message": "Salary structure updated successfully",
   "payroll": {
-    "employeeId": "EMP-002",
+    "employeeId": "EMP-011",
     "basicSalary": 6500,
     "allowances": 1800,
     "deductions": 600,
@@ -306,14 +138,117 @@ Updates the salary structure variables for a specified employee. The net salary 
   }
 }
 ```
-=======
-# Admin API Contract Specification (Agent 3)
 
-This file defines the contract placeholders for Agent 3 to implement.
+---
 
-## Endpoints to be exposed by Agent 3:
-1. `GET /api/v1/admin/leave/requests` - View all employee leave applications
-2. `POST /api/v1/admin/leave/approval` - Approve/Reject leave with comments
-3. `GET /api/v1/admin/payroll` - View company-wide payroll
-4. `PUT /api/v1/admin/payroll/salary-structure` - Update salary structure
->>>>>>> origin/feature/agent-2-employee-module
+### 3. Employee Directory Management
+
+#### `GET /api/v1/admin/employees`
+Lists and searches all employees in the system.
+
+* **Method**: `GET`
+* **Auth Required**: Yes (`ADMIN` or `HR`)
+* **Query Parameters**:
+  - `query` (optional): search by name, email, or employee ID.
+* **Success Response (200 OK)**:
+```json
+[
+  {
+    "id": "u-2",
+    "employeeId": "EMP-002",
+    "name": "Jane Smith",
+    "email": "jane.smith@dayflow.com",
+    "department": "Engineering",
+    "position": "Developer",
+    "role": "EMPLOYEE",
+    "status": "Active",
+    "joinedDate": "2024-01-01"
+  }
+]
+```
+
+#### `GET /api/v1/admin/employees/:id`
+Retrieves full details of a specific employee, including contact details and salary structure.
+
+* **Method**: `GET`
+* **Auth Required**: Yes (`ADMIN` or `HR`)
+* **Success Response (200 OK)**:
+```json
+{
+  "id": "u-2",
+  "employeeId": "EMP-002",
+  "name": "Jane Smith",
+  "email": "jane.smith@dayflow.com",
+  "phone": "+1 555-0100",
+  "address": "Dayflow Headquarters, Redmond WA",
+  "department": "Engineering",
+  "position": "Developer",
+  "role": "EMPLOYEE",
+  "status": "Active",
+  "joinedDate": "2024-01-01",
+  "salaryStructure": {
+    "basicSalary": 6000,
+    "allowances": 1500,
+    "deductions": 500,
+    "netSalary": 7000
+  }
+}
+```
+
+#### `PUT /api/v1/admin/employees/:id`
+Updates administrative role properties of an employee.
+
+* **Method**: `PUT`
+* **Auth Required**: Yes (`ADMIN` or `HR`)
+* **Request Body**:
+```json
+{
+  "role": "HR"
+}
+```
+* **Success Response (200 OK)**:
+```json
+{
+  "message": "Employee updated successfully",
+  "employee": {
+    "id": "u-2",
+    "employeeId": "EMP-000",
+    "name": "Jane Smith",
+    "email": "jane.smith@dayflow.com",
+    "department": "Human Resources",
+    "position": "Staff Member",
+    "role": "HR",
+    "status": "Active",
+    "joinedDate": "2024-01-01"
+  }
+}
+```
+
+---
+
+### 4. Organization-Wide Attendance
+
+#### `GET /api/v1/admin/attendance`
+Retrieves daily attendance logs for all employees.
+
+* **Method**: `GET`
+* **Auth Required**: Yes (`ADMIN` or `HR`)
+* **Query Parameters**:
+  - `date` (optional): Filter for specific day (YYYY-MM-DD).
+  - `employeeId` (optional): Filter by a specific employee's code.
+  - `status` (optional): Filter by status (`PRESENT`, `ABSENT`, `HALF-DAY`, `LEAVE`).
+* **Success Response (200 OK)**:
+```json
+[
+  {
+    "id": "att-2",
+    "employeeId": "EMP-002",
+    "name": "Jane Smith",
+    "date": "2026-08-22",
+    "checkIn": "09:02:14",
+    "checkOut": "18:05:43",
+    "status": "Present",
+    "remarks": "On-time arrival"
+  }
+]
+```

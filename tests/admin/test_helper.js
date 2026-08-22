@@ -1,9 +1,9 @@
-const http = require('http');
+import http from 'http';
 
 /**
  * Helper to make HTTP requests against the local test server.
  */
-const makeRequest = (method, path, token, body = null) => {
+export const makeRequest = (method, path, token, body = null) => {
   return new Promise((resolve, reject) => {
     const headers = {
       'Content-Type': 'application/json'
@@ -58,13 +58,8 @@ const makeRequest = (method, path, token, body = null) => {
 /**
  * Asserts equality and throws error if conditions fail.
  */
-const assertEqual = (actual, expected, message) => {
+export const assertEqual = (actual, expected, message) => {
   if (actual !== expected) {
     throw new Error(`${message} | Expected: ${expected}, Got: ${actual}`);
   }
-};
-
-module.exports = {
-  makeRequest,
-  assertEqual
 };

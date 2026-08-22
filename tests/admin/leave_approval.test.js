@@ -1,6 +1,6 @@
-const { makeRequest, assertEqual } = require('./test_helper');
+import { makeRequest, assertEqual } from './test_helper.js';
 
-const run = async () => {
+export const run = async () => {
   console.log('  Running leave approvals workflow tests...');
 
   // 1. Retrieve leave queue
@@ -37,5 +37,3 @@ const run = async () => {
 
   console.log('  ✅ Leave approvals workflow tests passed!');
 };
-
-module.exports = { run };

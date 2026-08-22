@@ -1,23 +1,21 @@
-const { getDb } = require('../../core/database/db');
+import { getDb } from '../../core/database/db.js';
 
 /**
  * View organization payroll logs.
  */
-const getPayrollRecords = (req, res) => {
+export function getPayrollRecords(req, res) {
   const db = getDb();
   const sql = `
     SELECT p.id, p.user_id as userId, p.employee_id as employeeId, 
            p.basic_salary as basicSalary, p.allowances, p.deductions, p.net_salary as netSalary,
-           u.name, u.role
+           (ep.first_name || ' ' || ep.last_name) as name, u.role
     FROM payrolls p
     JOIN users u ON p.user_id = u.id
+    LEFT JOIN employee_profiles ep ON u.id = ep.user_id
   `;
 
-  db.all(sql, [], (err, rows) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ error: 'Server error retrieving payroll records' });
-    }
+  try {
+    const rows = db.prepare(sql).all();
 
     const formatted = rows.map(r => ({
       employeeId: r.employeeId,
@@ -31,14 +29,17 @@ const getPayrollRecords = (req, res) => {
     }));
 
     res.json(formatted);
-  });
-};
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error retrieving payroll records' });
+  }
+}
 
 /**
  * Update salary structure for a specific employee.
  * Body: { userId, employeeId, basicSalary, allowances, deductions }
  */
-const updateSalaryStructure = (req, res) => {
+export function updateSalaryStructure(req, res) {
   const db = getDb();
   
   // Accept both userId or employeeId for flexible contract matching
@@ -78,13 +79,10 @@ const updateSalaryStructure = (req, res) => {
     params = [basic, alw, ded, net, targetEmpId];
   }
 
-  db.run(query, params, function(err) {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ error: 'Server error updating salary structure' });
-    }
+  try {
+    const result = db.prepare(query).run(...params);
 
-    if (this.changes === 0) {
+    if (result.changes === 0) {
       return res.status(404).json({ error: 'Payroll record not found for specified user' });
     }
 
@@ -94,65 +92,48 @@ const updateSalaryStructure = (req, res) => {
       : "SELECT * FROM payrolls WHERE employee_id = ?";
     const lookupParam = targetId || targetEmpId;
 
-    db.get(lookupQuery, [lookupParam], (err, row) => {
-      if (err || !row) {
-        return res.status(500).json({ error: 'Server error retrieving updated salary info' });
-      }
+    const row = db.prepare(lookupQuery).get(lookupParam);
+    if (!row) {
+      return res.status(500).json({ error: 'Server error retrieving updated salary info' });
+    }
 
-      res.json({
-        message: 'Salary structure updated successfully',
-        payroll: {
-          employeeId: row.employee_id,
-          basicSalary: row.basic_salary,
-          allowances: row.allowances,
-          deductions: row.deductions,
-          netSalary: row.net_salary
-        }
-      });
+    res.json({
+      message: 'Salary structure updated successfully',
+      payroll: {
+        employeeId: row.employee_id,
+        basicSalary: row.basic_salary,
+        allowances: row.allowances,
+        deductions: row.deductions,
+        netSalary: row.net_salary
+      }
     });
-  });
-};
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error updating salary structure' });
+  }
+}
 
 /**
  * Get organization-wide summary analytics (KPIs) from SQLite.
  */
-const getAnalyticsSummary = (req, res) => {
+export function getAnalyticsSummary(req, res) {
   const db = getDb();
   const todayStr = new Date().toISOString().split('T')[0];
 
-  const queries = {
-    totalEmployees: "SELECT COUNT(*) as count FROM users",
-    presentToday: "SELECT COUNT(*) as count FROM attendance WHERE date = ? AND status = 'PRESENT'",
-    pendingLeaves: "SELECT COUNT(*) as count FROM leave_requests WHERE status = 'PENDING'",
-    monthlyPayrollOutlay: "SELECT SUM(net_salary) as sum FROM payrolls"
-  };
+  try {
+    const uRow = db.prepare("SELECT COUNT(*) as count FROM users").get();
+    const aRow = db.prepare("SELECT COUNT(*) as count FROM attendance WHERE date = ? AND status = 'PRESENT'").get(todayStr);
+    const lRow = db.prepare("SELECT COUNT(*) as count FROM leave_requests WHERE status = 'PENDING'").get();
+    const pRow = db.prepare("SELECT SUM(net_salary) as sum FROM payrolls").get();
 
-  db.get(queries.totalEmployees, (err, uRow) => {
-    if (err) return res.status(500).json({ error: err.message });
-
-    db.get(queries.presentToday, [todayStr], (err, aRow) => {
-      if (err) return res.status(500).json({ error: err.message });
-
-      db.get(queries.pendingLeaves, (err, lRow) => {
-        if (err) return res.status(500).json({ error: err.message });
-
-        db.get(queries.monthlyPayrollOutlay, (err, pRow) => {
-          if (err) return res.status(500).json({ error: err.message });
-
-          res.json({
-            totalEmployees: uRow.count || 0,
-            presentToday: aRow.count || 0,
-            pendingLeaves: lRow.count || 0,
-            monthlyPayrollOutlay: pRow.sum || 0
-          });
-        });
-      });
+    res.json({
+      totalEmployees: uRow.count || 0,
+      presentToday: aRow.count || 0,
+      pendingLeaves: lRow.count || 0,
+      monthlyPayrollOutlay: pRow.sum || 0
     });
-  });
-};
-
-module.exports = {
-  getPayrollRecords,
-  updateSalaryStructure,
-  getAnalyticsSummary
-};
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+}
