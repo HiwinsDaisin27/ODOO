@@ -1,14 +1,15 @@
 {
   "name": "dayflow-hrms",
   "version": "1.0.0",
-  "description": "Dayflow Human Resource Management System - Agent 1 Foundation & Auth",
+  "description": "Dayflow Human Resource Management System",
   "main": "backend/server.js",
   "type": "module",
   "scripts": {
     "start": "node backend/server.js",
     "dev:backend": "node backend/server.js",
     "seed": "node backend/core/database/seed.js",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "test:admin": "node tests/admin/run_tests.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

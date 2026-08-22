@@ -5,6 +5,8 @@ import { config } from './core/config/env.js';
 import { getDb } from './core/database/db.js';
 import { seedDatabase } from './core/database/seed.js';
 import authRoutes from './core/auth/authRoutes.js';
+import adminRoutes from './admin/adminRoutes.js';
+import employeeRoutes from './employee/employeeRoutes.js';
 import { errorHandler } from './core/common/errorHandler.js';
 
 const app = express();
@@ -33,20 +35,12 @@ app.get('/api/health', (req, res) => {
 // Mount Agent 1 Auth Routes
 app.use('/api/v1/auth', authRoutes);
 
-// Placeholder mount points for Agent 2 & Agent 3 endpoints
-app.use('/api/v1/employee', (req, res) => {
-  res.status(501).json({
-    success: false,
-    message: 'Employee Module endpoints are reserved for Agent 2 implementation.'
-  });
-});
+// Mount Agent 2 Employee Routes
+app.use('/api/v1/employee', employeeRoutes);
+app.use('/api/employee', employeeRoutes);
 
-app.use('/api/v1/admin', (req, res) => {
-  res.status(501).json({
-    success: false,
-    message: 'Admin Module endpoints are reserved for Agent 3 implementation.'
-  });
-});
+app.use('/api/v1/admin', adminRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Serve frontend static files if present
 const frontendBuild = path.resolve(process.cwd(), 'frontend/dist');

@@ -5,6 +5,7 @@ const Profile = () => {
   const [profile, setProfile] = useState(null);
   const [editMode, setEditMode] = useState(false);
   const [formData, setFormData] = useState({ phone: '', address: '' });
+  const [msg, setMsg] = useState(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -13,8 +14,9 @@ const Profile = () => {
         const res = await axios.get('/api/v1/employee/profile', {
           headers: { Authorization: `Bearer ${token}` }
         });
-        setProfile(res.data);
-        setFormData({ phone: res.data.phone, address: res.data.address });
+        const data = res.data.data || res.data;
+        setProfile(data);
+        setFormData({ phone: data.phone || '', address: data.address || '' });
       } catch (err) {
         console.error('Failed to load profile', err);
       }
@@ -31,9 +33,9 @@ const Profile = () => {
       });
       setProfile({ ...profile, ...formData });
       setEditMode(false);
-      alert('Profile updated successfully!');
+      setMsg('Profile updated successfully!');
     } catch (err) {
-      alert('Update failed');
+      setMsg('Update failed');
     }
   };
 
@@ -42,6 +44,7 @@ const Profile = () => {
   return (
     <div className="profile-container">
       <h2>Employee Profile</h2>
+      {msg && <div style={{ padding: '8px', background: '#e0e7ff', marginBottom: '10px' }}>{msg}</div>}
       {!editMode ? (
         <div>
           <p><strong>Name:</strong> {profile.name}</p>
