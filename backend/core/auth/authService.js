@@ -182,3 +182,5 @@ export class AuthService {
     return this.getUserProfile(userId);
   }
 }
+
+export default AuthService;
