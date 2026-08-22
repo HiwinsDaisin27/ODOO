@@ -1,0 +1,146 @@
+import { getDb } from '../database/db.js';
+import { hashPassword, comparePassword } from '../security/hash.js';
+import { generateToken } from '../security/jwt.js';
+
+export class AuthService {
+  static async registerUser({ employeeId, email, password, role = 'EMPLOYEE', firstName = '', lastName = '' }) {
+    const db = getDb();
+    
+    // Validate inputs
+    if (!employeeId || !email || !password) {
+      throw { name: 'ValidationError', message: 'Employee ID, Email, and Password are required' };
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      throw { name: 'ValidationError', message: 'Invalid email address format' };
+    }
+
+    if (password.length < 6) {
+      throw { name: 'ValidationError', message: 'Password must be at least 6 characters long' };
+    }
+
+    const validRoles = ['EMPLOYEE', 'HR', 'ADMIN'];
+    const userRole = validRoles.includes(role.toUpperCase()) ? role.toUpperCase() : 'EMPLOYEE';
+
+    // Check existing email or employee ID
+    const existingEmail = db.prepare('SELECT id FROM users WHERE email = ?').get(email.toLowerCase().trim());
+    if (existingEmail) {
+      throw { name: 'ValidationError', message: 'Email address is already registered' };
+    }
+
+    const existingEmpId = db.prepare('SELECT id FROM users WHERE employee_id = ?').get(employeeId.trim());
+    if (existingEmpId) {
+      throw { name: 'ValidationError', message: 'Employee ID is already registered' };
+    }
+
+    const userId = `usr_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
+    const hashedPassword = await hashPassword(password);
+    const verificationToken = `verify_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+    // Derive names if empty
+    const derivedFirstName = firstName || email.split('@')[0] || 'Employee';
+    const derivedLastName = lastName || 'Member';
+
+    // Insert user
+    db.prepare(`
+      INSERT INTO users (id, employee_id, email, password_hash, role, is_email_verified, verification_token)
+      VALUES (?, ?, ?, ?, ?, 0, ?)
+    `).run(userId, employeeId.trim(), email.toLowerCase().trim(), hashedPassword, userRole, verificationToken);
+
+    // Insert profile
+    db.prepare(`
+      INSERT INTO employee_profiles (id, user_id, employee_id, first_name, last_name, department, designation)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(`prof_${userId}`, userId, employeeId.trim(), derivedFirstName, derivedLastName, 'General', userRole === 'HR' ? 'HR Officer' : 'Employee');
+
+    const userPayload = {
+      id: userId,
+      employeeId: employeeId.trim(),
+      email: email.toLowerCase().trim(),
+      role: userRole,
+      isEmailVerified: false
+    };
+
+    const token = generateToken(userPayload);
+
+    return {
+      user: userPayload,
+      token,
+      verificationToken
+    };
+  }
+
+  static async loginUser({ email, password }) {
+    const db = getDb();
+
+    if (!email || !password) {
+      throw { name: 'ValidationError', message: 'Email and password are required' };
+    }
+
+    const user = db.prepare(`
+      SELECT id, employee_id, email, password_hash, role, is_email_verified
+      FROM users
+      WHERE email = ?
+    `).get(email.toLowerCase().trim());
+
+    if (!user) {
+      throw { name: 'UnauthorizedError', message: 'Invalid email or password' };
+    }
+
+    const isMatch = await comparePassword(password, user.password_hash);
+    if (!isMatch) {
+      throw { name: 'UnauthorizedError', message: 'Invalid email or password' };
+    }
+
+    const userPayload = {
+      id: user.id,
+      employeeId: user.employee_id,
+      email: user.email,
+      role: user.role,
+      isEmailVerified: Boolean(user.is_email_verified)
+    };
+
+    const token = generateToken(userPayload);
+
+    return {
+      user: userPayload,
+      token
+    };
+  }
+
+  static async verifyEmail(token) {
+    const db = getDb();
+
+    if (!token) {
+      throw { name: 'ValidationError', message: 'Verification token is required' };
+    }
+
+    const user = db.prepare('SELECT id FROM users WHERE verification_token = ?').get(token);
+    if (!user) {
+      throw { name: 'ValidationError', message: 'Invalid or expired verification token' };
+    }
+
+    db.prepare('UPDATE users SET is_email_verified = 1, verification_token = NULL WHERE id = ?').run(user.id);
+    return { isEmailVerified: true };
+  }
+
+  static async getUserProfile(userId) {
+    const db = getDb();
+
+    const result = db.prepare(`
+      SELECT u.id, u.employee_id as employeeId, u.email, u.role, u.is_email_verified as isEmailVerified,
+             p.first_name as firstName, p.last_name as lastName, p.department, p.designation, p.phone, p.address, p.avatar_url as avatarUrl
+      FROM users u
+      LEFT JOIN employee_profiles p ON u.id = p.user_id
+      WHERE u.id = ?
+    `).get(userId);
+
+    if (!result) {
+      throw { name: 'UnauthorizedError', message: 'User profile not found' };
+    }
+
+    result.isEmailVerified = Boolean(result.isEmailVerified);
+    return result;
+  }
+}
