@@ -1,30 +1,60 @@
-const db = require('../../core/database/db');
+const { getDb } = require('../../core/database/db');
 
 /**
- * View org-wide attendance logs.
- * Filter by date (YYYY-MM-DD), employeeId, and status.
+ * Retrieve org-wide attendance logs from SQLite attendance table.
  */
 const getAttendance = (req, res) => {
-  try {
-    const { date, employeeId, status } = req.query;
-    let list = db.getAttendance();
+  const db = getDb();
+  const { date, employeeId, status } = req.query;
 
-    if (date) {
-      list = list.filter(a => a.date === date);
+  let sql = `
+    SELECT a.id, a.employee_id as employeeId, a.date, a.check_in as checkIn, 
+           a.check_out as checkOut, a.status, a.remarks, u.name 
+    FROM attendance a
+    JOIN users u ON a.user_id = u.id
+  `;
+  const params = [];
+  const filters = [];
+
+  if (date) {
+    filters.push("a.date = ?");
+    params.push(date);
+  }
+  
+  if (employeeId) {
+    filters.push("a.employee_id = ?");
+    params.push(employeeId);
+  }
+
+  if (status) {
+    filters.push("a.status = ?");
+    params.push(status.toUpperCase());
+  }
+
+  if (filters.length > 0) {
+    sql += " WHERE " + filters.join(" AND ");
+  }
+
+  db.all(sql, params, (err, rows) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ error: 'Server error retrieving attendance records' });
     }
     
-    if (employeeId) {
-      list = list.filter(a => a.employeeId.toLowerCase() === employeeId.toLowerCase());
-    }
+    // Format status uppercase to capitalization for frontend display
+    const formatted = rows.map(r => ({
+      id: r.id,
+      employeeId: r.employeeId,
+      name: r.name || 'Anonymous',
+      date: r.date,
+      checkIn: r.checkIn,
+      checkOut: r.checkOut,
+      status: r.status.charAt(0) + r.status.slice(1).toLowerCase(), // PRESENT -> Present
+      remarks: r.remarks
+    }));
 
-    if (status) {
-      list = list.filter(a => a.status.toLowerCase() === status.toLowerCase());
-    }
-
-    res.json(list);
-  } catch (error) {
-    res.status(500).json({ error: 'Server error retrieving attendance records' });
-  }
+    res.json(formatted);
+  });
 };
 
 module.exports = {

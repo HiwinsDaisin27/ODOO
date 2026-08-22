@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const { JWT_SECRET } = require('../config/config');
-const db = require('../database/db');
+const { getDb } = require('../database/db');
 
 /**
  * Express Middleware to authenticate JWT Bearer Tokens.
@@ -17,18 +17,21 @@ const authenticateToken = (req, res, next) => {
   // Developer/Test helper to simulate roles without a full auth handshake
   if (token.startsWith('test-')) {
     const mockRole = token.split('-')[1].toUpperCase(); // ADMIN, HR, EMPLOYEE
-    const matchingUser = db.users.find(u => u.role === mockRole);
-    if (!matchingUser) {
-      return res.status(401).json({ error: 'Unauthorized: Mock user matching role not found' });
-    }
-    req.user = {
-      id: matchingUser.id,
-      employeeId: matchingUser.employeeId,
-      email: matchingUser.email,
-      role: matchingUser.role,
-      name: matchingUser.name
-    };
-    return next();
+    const db = getDb();
+    
+    db.get("SELECT * FROM users WHERE role = ? LIMIT 1", [mockRole], (err, matchingUser) => {
+      if (err || !matchingUser) {
+        return res.status(401).json({ error: 'Unauthorized: Mock user matching role not found' });
+      }
+      req.user = {
+        id: matchingUser.id,
+        email: matchingUser.email,
+        role: matchingUser.role,
+        name: matchingUser.name
+      };
+      return next();
+    });
+    return;
   }
 
   try {

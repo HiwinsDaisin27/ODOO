@@ -23,13 +23,34 @@ router.put('/employees/:id', employeeCtrl.updateEmployee);
 // Attendance API
 router.get('/attendance', attendanceCtrl.getAttendance);
 
-// Leave/Time-Off Approval API
-router.get('/leave', leaveCtrl.getLeaveRequests);
-router.put('/leave/:id/approve', leaveCtrl.approveLeaveRequest);
-router.put('/leave/:id/reject', leaveCtrl.rejectLeaveRequest);
+// ----------------------------------------------------
+// Dayflow Contract Required Endpoints
+// Base Path: /api/v1/admin
+// ----------------------------------------------------
 
-// Payroll & Salary Structure API
+// 1. Leave approvals routes
+router.get('/leave/requests', leaveCtrl.getLeaveRequests);
+router.post('/leave/approval', leaveCtrl.approveRejectLeave);
+
+// 2. Payroll configuration routes
 router.get('/payroll', payrollCtrl.getPayrollRecords);
-router.put('/payroll/:employeeId', payrollCtrl.updateSalaryStructure);
+router.put('/payroll/salary-structure', payrollCtrl.updateSalaryStructure);
+
+// Keep legacy endpoints mapped under original controllers as fallback
+router.get('/leave', leaveCtrl.getLeaveRequests);
+router.put('/leave/:id/approve', (req, res, next) => {
+  req.body.status = 'APPROVED';
+  req.body.requestId = req.params.id;
+  leaveCtrl.approveRejectLeave(req, res, next);
+});
+router.put('/leave/:id/reject', (req, res, next) => {
+  req.body.status = 'REJECTED';
+  req.body.requestId = req.params.id;
+  leaveCtrl.approveRejectLeave(req, res, next);
+});
+router.put('/payroll/:employeeId', (req, res, next) => {
+  req.body.employeeId = req.params.employeeId;
+  payrollCtrl.updateSalaryStructure(req, res, next);
+});
 
 module.exports = router;
