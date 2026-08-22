@@ -54,6 +54,12 @@ export class AuthService {
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `).run(`prof_${userId}`, userId, employeeId.trim(), derivedFirstName, derivedLastName, 'General', userRole === 'HR' ? 'HR Officer' : 'Employee');
 
+    // Insert default payroll record
+    db.prepare(`
+      INSERT OR IGNORE INTO payrolls (id, user_id, employee_id, basic_salary, allowances, deductions, net_salary)
+      VALUES (?, ?, ?, 5000, 1000, 500, 5500)
+    `).run(`p_${userId}`, userId, employeeId.trim());
+
     const userPayload = {
       id: userId,
       employeeId: employeeId.trim(),
@@ -182,3 +188,5 @@ export class AuthService {
     return this.getUserProfile(userId);
   }
 }
+
+export default AuthService;
