@@ -17,6 +17,9 @@ export default function EmployeePortal() {
   const [payrollData, setPayrollData] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Message states
+  const [attendanceMessage, setAttendanceMessage] = useState(null);
+
   // Forms states
   const [leaveForm, setLeaveForm] = useState({ type: 'PAID', start_date: '', end_date: '', remarks: '' });
   const [leaveSubmitting, setLeaveSubmitting] = useState(false);
@@ -57,20 +60,24 @@ export default function EmployeePortal() {
   }, []);
 
   const handleCheckIn = async () => {
+    setAttendanceMessage(null);
     try {
       await apiRequest('/employee/attendance/check-in', { method: 'POST' });
+      setAttendanceMessage({ type: 'success', text: 'Checked in successfully!' });
       loadData();
     } catch (err) {
-      alert(err.message || 'Check-in failed');
+      setAttendanceMessage({ type: 'error', text: err.message || 'Check-in failed' });
     }
   };
 
   const handleCheckOut = async () => {
+    setAttendanceMessage(null);
     try {
       await apiRequest('/employee/attendance/check-out', { method: 'POST' });
+      setAttendanceMessage({ type: 'success', text: 'Checked out successfully!' });
       loadData();
     } catch (err) {
-      alert(err.message || 'Check-out failed');
+      setAttendanceMessage({ type: 'error', text: err.message || 'Check-out failed' });
     }
   };
 
@@ -188,6 +195,12 @@ export default function EmployeePortal() {
                     </p>
                   </div>
 
+                  {attendanceMessage && (
+                    <div className={attendanceMessage.type === 'success' ? 'alert-success' : 'alert-error'} style={{ marginBottom: '12px', padding: '6px 10px', fontSize: '0.8rem' }}>
+                      {attendanceMessage.text}
+                    </div>
+                  )}
+
                   <div style={{ display: 'flex', gap: '8px' }}>
                     {!todayAttendance?.check_in && (
                       <button onClick={handleCheckIn} className="btn-primary" style={{ flex: 1, padding: '8px' }}>
@@ -214,7 +227,7 @@ export default function EmployeePortal() {
                     ${payrollData?.net_salary?.toLocaleString() || '0'} <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--text-muted)' }}>/ mo</span>
                   </p>
                   <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Base: ${payrollData?.base_salary?.toLocaleString()} | Allowances: +${payrollData?.allowances?.toLocaleString()}
+                    Base: ${payrollData?.base_salary?.toLocaleString() || '0'} | Allowances: +${payrollData?.allowances?.toLocaleString() || '0'}
                   </p>
                 </div>
 

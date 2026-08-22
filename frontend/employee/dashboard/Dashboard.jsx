@@ -6,21 +6,19 @@ import './Dashboard.css';
 const Dashboard = () => {
   const [attendance, setAttendance] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [msg, setMsg] = useState(null);
 
   useEffect(() => {
-    // In a real integration, this would use the auth token from Agent 1
     const fetchDashboardData = async () => {
       try {
         const token = localStorage.getItem('token'); 
         const headers = { Authorization: `Bearer ${token}` };
         
-        // Fetch profile
         const profileRes = await axios.get('/api/v1/employee/profile', { headers });
-        setProfile(profileRes.data);
+        setProfile(profileRes.data.data || profileRes.data);
 
-        // Fetch today's attendance
         const attendanceRes = await axios.get('/api/v1/employee/attendance/today', { headers });
-        setAttendance(attendanceRes.data);
+        setAttendance(attendanceRes.data.data || attendanceRes.data);
       } catch (err) {
         console.error('Failed to fetch dashboard data', err);
       }
@@ -35,10 +33,9 @@ const Dashboard = () => {
       await axios.post('/api/v1/employee/attendance/check-in', {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      alert('Successfully checked in!');
-      window.location.reload();
+      setMsg('Checked in successfully!');
     } catch (err) {
-      alert('Check-in failed');
+      setMsg('Check-in failed');
     }
   };
 
@@ -48,10 +45,9 @@ const Dashboard = () => {
       await axios.post('/api/v1/employee/attendance/check-out', {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      alert('Successfully checked out!');
-      window.location.reload();
+      setMsg('Checked out successfully!');
     } catch (err) {
-      alert('Check-out failed');
+      setMsg('Check-out failed');
     }
   };
 
@@ -59,11 +55,9 @@ const Dashboard = () => {
     <div className="dashboard-container">
       <header className="dashboard-header">
         <h1>Welcome, {profile ? profile.name : 'Employee'}</h1>
-        <button onClick={() => {
-          localStorage.removeItem('token');
-          window.location.href = '/login';
-        }} className="logout-btn">Logout</button>
       </header>
+
+      {msg && <div className="info-msg" style={{ padding: '8px', margin: '8px 0', background: '#e0e7ff' }}>{msg}</div>}
 
       <div className="dashboard-grid">
         <div className="card profile-card">
@@ -72,7 +66,6 @@ const Dashboard = () => {
             <div>
               <p><strong>Role:</strong> {profile.job_title}</p>
               <p><strong>Department:</strong> {profile.department}</p>
-              <Link to="/employee/profile" className="link-btn">View Full Profile</Link>
             </div>
           ) : <p>Loading profile...</p>}
         </div>
@@ -90,21 +83,8 @@ const Dashboard = () => {
                   <button onClick={handleCheckOut} className="checkout-btn">Check Out</button>
                 )}
               </div>
-              <Link to="/employee/attendance" className="link-btn">View History</Link>
             </div>
           ) : <p>Loading attendance...</p>}
-        </div>
-
-        <div className="card leave-card">
-          <h2>Leave Requests</h2>
-          <p>Manage your time off efficiently.</p>
-          <Link to="/employee/leave" className="link-btn">Apply / View Leave</Link>
-        </div>
-
-        <div className="card payroll-card">
-          <h2>Payroll & Salary</h2>
-          <p>View your salary structure and history.</p>
-          <Link to="/employee/payroll" className="link-btn">View Payroll</Link>
         </div>
       </div>
     </div>
