@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Dayflow HRMS — Admin/HR API Contract
 
 This document outlines the API contracts for the administrative and HR operations of the Dayflow Human Resource Management System. All endpoints in this document are prefixed with `/api/admin` and require an authorized token with either the `ADMIN` or `HR` role.
@@ -305,3 +306,14 @@ Updates the salary structure variables for a specified employee. The net salary 
   }
 }
 ```
+=======
+# Admin API Contract Specification (Agent 3)
+
+This file defines the contract placeholders for Agent 3 to implement.
+
+## Endpoints to be exposed by Agent 3:
+1. `GET /api/v1/admin/leave/requests` - View all employee leave applications
+2. `POST /api/v1/admin/leave/approval` - Approve/Reject leave with comments
+3. `GET /api/v1/admin/payroll` - View company-wide payroll
+4. `PUT /api/v1/admin/payroll/salary-structure` - Update salary structure
+>>>>>>> origin/feature/agent-2-employee-module

@@ -1,6 +1,7 @@
 {
   "name": "dayflow-hrms",
   "version": "1.0.0",
+<<<<<<< HEAD
   "description": "Dayflow Human Resource Management System - Admin Module",
   "main": "server.js",
   "scripts": {
@@ -12,5 +13,22 @@
     "cors": "^2.8.5",
     "jsonwebtoken": "^9.0.2",
     "sqlite3": "^5.1.7"
+=======
+  "description": "Dayflow Human Resource Management System - Agent 1 Foundation & Auth",
+  "main": "backend/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev:backend": "node backend/server.js",
+    "seed": "node backend/core/database/seed.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
+>>>>>>> origin/feature/agent-2-employee-module
   }
 }
