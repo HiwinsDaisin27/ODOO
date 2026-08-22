@@ -44,9 +44,9 @@ export default function OrgAttendance({ onError }) {
   };
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 700, marginBottom: '6px' }}>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 700, marginBottom: '4px' }}>
           Attendance Ledger Sheets
         </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
@@ -54,41 +54,41 @@ export default function OrgAttendance({ onError }) {
         </p>
       </div>
 
-      <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+      <div className="glass-panel" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Log Date</span>
             <input
               type="date"
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
               className="input-field"
-              style={{ width: '170px' }}
+              style={{ width: '160px' }}
             />
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Employee ID</span>
             <div style={{ position: 'relative' }}>
-              <Search size={14} color="var(--text-muted)" style={{ position: 'absolute', left: '10px', top: '13px' }} />
+              <Search size={14} color="var(--text-muted)" style={{ position: 'absolute', left: '10px', top: '10px' }} />
               <input
                 type="text"
                 placeholder="EMP-002"
                 value={empFilter}
                 onChange={(e) => setEmpFilter(e.target.value)}
                 className="input-field"
-                style={{ paddingLeft: '32px', width: '150px' }}
+                style={{ paddingLeft: '30px', width: '140px' }}
               />
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Status</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Status Filter</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="input-field"
-              style={{ width: '160px' }}
+              className="form-select"
+              style={{ width: '150px' }}
             >
               <option value="">All Statuses</option>
               <option value="PRESENT">Present</option>
@@ -105,9 +105,9 @@ export default function OrgAttendance({ onError }) {
               setEmpFilter('');
               setStatusFilter('');
             }}
-            style={{ marginTop: '20px', padding: '9px 16px' }}
+            style={{ padding: '8px 14px' }}
           >
-            Reset
+            Reset Filters
           </button>
         </div>
 
@@ -126,14 +126,14 @@ export default function OrgAttendance({ onError }) {
                   <th>Check In</th>
                   <th>Check Out</th>
                   <th>Status</th>
-                  <th>Remarks / Action Logs</th>
+                  <th>Remarks / Notes</th>
                 </tr>
               </thead>
               <tbody>
                 {logs.map((log) => (
                   <tr key={log.id}>
-                    <td style={{ fontWeight: 600, color: 'var(--primary)' }}>{log.employeeId}</td>
-                    <td style={{ fontWeight: 600 }}>{log.name}</td>
+                    <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{log.employeeId}</td>
+                    <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{log.name}</td>
                     <td>{log.date}</td>
                     <td style={{ color: log.checkIn ? 'var(--text-primary)' : 'var(--text-muted)' }}>
                       {log.checkIn || '--:--:--'}
@@ -142,15 +142,15 @@ export default function OrgAttendance({ onError }) {
                       {log.checkOut || '--:--:--'}
                     </td>
                     <td>{getStatusBadge(log.status)}</td>
-                    <td style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', fontStyle: 'italic' }}>
+                    <td style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontStyle: 'italic' }}>
                       {log.remarks || 'No notes logged'}
                     </td>
                   </tr>
                 ))}
                 {logs.length === 0 && (
                   <tr>
-                    <td colSpan="7" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px' }}>
-                      No matching records found.
+                    <td colSpan="7" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '24px' }}>
+                      No matching attendance records found.
                     </td>
                   </tr>
                 )}

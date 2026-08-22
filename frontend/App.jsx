@@ -6,104 +6,37 @@ import { SignUp } from './auth/SignUp.jsx';
 import { ProtectedRoute } from './shared/ProtectedRoute.jsx';
 import { apiRequest } from './shared/apiClient.js';
 import AdminDashboard from './admin/AdminDashboard.jsx';
+import EmployeePortal from './employee/EmployeePortal.jsx';
 import './shared/theme.css';
 
 function DashboardContent({ activeTab }) {
   const { user } = useAuth();
-  const [testResult, setTestResult] = useState(null);
-  const [testError, setTestError] = useState(null);
-
-  const testEndpoint = async (path) => {
-    setTestResult(null);
-    setTestError(null);
-    try {
-      const data = await apiRequest(path);
-      setTestResult(data);
-    } catch (err) {
-      setTestError({
-        status: err.status || 500,
-        message: err.message
-      });
-    }
-  };
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '2rem auto', padding: '0 1rem', flex: 1 }}>
+    <div style={{ maxWidth: '1200px', margin: '1.5rem auto', padding: '0 1rem', flex: 1, width: '100%' }}>
       {/* Welcome Banner */}
-      <div className="glass-card" style={{ padding: '2rem', marginBottom: '2rem' }}>
+      <div className="glass-card" style={{ padding: '1.5rem 2rem', marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <h1 style={{ fontSize: '1.8rem', fontWeight: 700, marginBottom: '0.5rem' }}>
-              Welcome back, {user.email} 👋
+            <h1 style={{ fontSize: '1.6rem', fontWeight: 700, marginBottom: '0.25rem' }}>
+              Welcome back, {user.name || user.email} 👋
             </h1>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
               Dayflow HRMS • Active Session Context: <strong>{user.role}</strong> (ID: {user.employeeId})
             </p>
           </div>
-          <span className={`role-pill role-${user.role}`} style={{ fontSize: '0.9rem', padding: '0.5rem 1rem' }}>
+          <span className={`role-pill role-${user.role}`} style={{ fontSize: '0.85rem', padding: '0.4rem 1rem' }}>
             {user.role} Privilege Level
           </span>
         </div>
       </div>
 
       {activeTab === 'employee' ? (
-        <div>
-          <h2 style={{ fontSize: '1.3rem', marginBottom: '1rem', color: 'var(--accent-cyan)' }}>
-            📍 Employee Portal View (Agent 2 Integration Slot)
-          </h2>
-          <div className="glass-card" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
-            <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>
-              This section is reserved for <strong>Agent 2</strong> to mount Employee Profile & Attendance tracking features.
-            </p>
-
-            <h3 style={{ fontSize: '1rem', marginBottom: '0.75rem', marginTop: '1.5rem' }}>
-              🧪 Agent 1 RBAC Acceptance Tester:
-            </h3>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <button
-                className="btn-secondary"
-                onClick={() => testEndpoint('/auth/protected-employee')}
-              >
-                Test Employee Endpoint (Require EMPLOYEE / HR / ADMIN)
-              </button>
-              <button
-                className="btn-secondary"
-                onClick={() => testEndpoint('/auth/protected-hr')}
-              >
-                Test HR Endpoint (Require HR / ADMIN)
-              </button>
-              <button
-                className="btn-secondary"
-                onClick={() => testEndpoint('/auth/protected-admin')}
-              >
-                Test Admin Endpoint (Require ADMIN)
-              </button>
-            </div>
-          </div>
-        </div>
+        <EmployeePortal />
       ) : (
         <ProtectedRoute allowedRoles={['HR', 'ADMIN']}>
           <AdminDashboard />
         </ProtectedRoute>
-      )}
-
-      {/* Endpoint Test Results Visualizer */}
-      {testResult && (
-        <div className="alert-success" style={{ padding: '1.25rem' }}>
-          <h4 style={{ fontWeight: 700, marginBottom: '0.5rem' }}>✅ 200 OK — Access Granted</h4>
-          <pre style={{ fontSize: '0.85rem', whiteSpace: 'pre-wrap' }}>
-            {JSON.stringify(testResult, null, 2)}
-          </pre>
-        </div>
-      )}
-
-      {testError && (
-        <div className="alert-error" style={{ padding: '1.25rem' }}>
-          <h4 style={{ fontWeight: 700, marginBottom: '0.5rem' }}>
-            ❌ {testError.status} {testError.status === 403 ? 'Forbidden' : 'Unauthorized'} — Access Denied
-          </h4>
-          <p>{testError.message}</p>
-        </div>
       )}
     </div>
   );

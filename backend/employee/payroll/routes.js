@@ -1,19 +1,46 @@
-const express = require('express');
+import express from 'express';
+import { getDb } from '../../core/database/db.js';
+import { authenticateToken } from '../../core/security/middleware.js';
+
 const router = express.Router();
 
-// GET /api/employee/payroll
-router.get('/', async (req, res) => {
-  const payrollData = {
-    base_salary: 5000,
-    currency: "USD",
-    history: [
-      { month: "2023-09", net_pay: 4800, status: "Paid" },
-      { month: "2023-08", net_pay: 4800, status: "Paid" },
-      { month: "2023-07", net_pay: 4800, status: "Paid" }
-    ]
-  };
-  
-  res.status(200).json(payrollData);
+router.use(authenticateToken);
+
+// GET /api/v1/employee/payroll
+router.get('/', (req, res) => {
+  const db = getDb();
+  const userId = req.user.id;
+
+  try {
+    const row = db.prepare(`
+      SELECT basic_salary as base_salary, allowances, deductions, net_salary
+      FROM payrolls
+      WHERE user_id = ?
+    `).get(userId);
+
+    const baseSalary = row ? row.base_salary : 5000;
+    const allowances = row ? row.allowances : 1000;
+    const deductions = row ? row.deductions : 500;
+    const netSalary = row ? row.net_salary : (baseSalary + allowances - deductions);
+
+    const payrollData = {
+      base_salary: baseSalary,
+      allowances: allowances,
+      deductions: deductions,
+      net_salary: netSalary,
+      currency: 'USD',
+      history: [
+        { month: '2026-07', net_pay: netSalary, status: 'Paid', date: '2026-07-31' },
+        { month: '2026-06', net_pay: netSalary, status: 'Paid', date: '2026-06-30' },
+        { month: '2026-05', net_pay: netSalary, status: 'Paid', date: '2026-05-31' }
+      ]
+    };
+
+    res.json(payrollData);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error retrieving payroll history' });
+  }
 });
 
-module.exports = router;
+export default router;

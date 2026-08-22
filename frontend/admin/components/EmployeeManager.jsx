@@ -58,9 +58,9 @@ export default function EmployeeManager({ onError }) {
   };
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 700, marginBottom: '6px' }}>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 700, marginBottom: '4px' }}>
           Employee Registry
         </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
@@ -68,11 +68,11 @@ export default function EmployeeManager({ onError }) {
         </p>
       </div>
 
-      <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
         {/* Main List */}
-        <div className="glass-panel" style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="glass-panel" style={{ padding: '16px', flex: 1, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ position: 'relative', width: '100%' }}>
-            <Search size={16} color="var(--text-muted)" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+            <Search size={16} color="var(--text-muted)" style={{ position: 'absolute', left: '12px', top: '10px' }} />
             <input
               type="text"
               placeholder="Search by name, email, or employee ID..."
@@ -105,31 +105,34 @@ export default function EmployeeManager({ onError }) {
                     <tr 
                       key={emp.id} 
                       onClick={() => handleSelectEmployee(emp.id)}
-                      style={{ cursor: 'pointer', background: selectedEmployee?.id === emp.id ? 'var(--primary-glow)' : 'transparent' }}
+                      style={{ 
+                        cursor: 'pointer', 
+                        background: selectedEmployee?.id === emp.id ? '#e0e7ff' : 'transparent' 
+                      }}
                     >
-                      <td style={{ fontWeight: 600, color: 'var(--primary)' }}>{emp.employeeId}</td>
+                      <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{emp.employeeId}</td>
                       <td>
                         <div>
-                          <p style={{ fontWeight: 600 }}>{emp.name}</p>
+                          <p style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{emp.name}</p>
                           <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{emp.email}</span>
                         </div>
                       </td>
                       <td>{emp.department}</td>
                       <td>{emp.position}</td>
                       <td>
-                        <span className={`badge ${emp.role !== 'EMPLOYEE' ? 'badge-present' : 'badge-leave'}`}>
+                        <span className={`role-pill role-${emp.role}`}>
                           {emp.role}
                         </span>
                       </td>
                       <td>
-                        <span style={{ color: 'var(--secondary)', fontWeight: 600, fontSize: '0.85rem' }}>Active</span>
+                        <span className="badge badge-present">Active</span>
                       </td>
                     </tr>
                   ))}
                   {employees.length === 0 && (
                     <tr>
                       <td colSpan="6" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '24px' }}>
-                        No employees found.
+                        No employees found matching query.
                       </td>
                     </tr>
                   )}
@@ -141,9 +144,9 @@ export default function EmployeeManager({ onError }) {
 
         {/* Info panel */}
         {selectedEmployee && (
-          <div className="glass-panel" style={{ width: '380px', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div className="glass-panel" style={{ width: '340px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', fontWeight: 700 }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', fontWeight: 700 }}>
                 Profile Card
               </h3>
               <button 
@@ -154,31 +157,30 @@ export default function EmployeeManager({ onError }) {
               </button>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', paddingBottom: '16px', borderBottom: '1px solid var(--border-glass)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', paddingBottom: '14px', borderBottom: '1px solid #e2e8f0' }}>
               <div style={{
-                background: 'var(--primary-glow)',
-                width: '48px',
-                height: '48px',
+                background: '#e0e7ff',
+                width: '42px',
+                height: '42px',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                border: '1px solid rgba(99, 102, 241, 0.2)',
                 fontWeight: 700,
-                fontSize: '1.25rem',
+                fontSize: '1.1rem',
                 color: 'var(--primary)',
                 fontFamily: 'var(--font-display)'
               }}>
                 {selectedEmployee.name.charAt(0)}
               </div>
               <div>
-                <h4 style={{ fontWeight: 700, fontSize: '1rem' }}>{selectedEmployee.name}</h4>
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{selectedEmployee.email}</p>
+                <h4 style={{ fontWeight: 700, fontSize: '0.95rem' }}>{selectedEmployee.name}</h4>
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{selectedEmployee.email}</p>
               </div>
             </div>
 
             {!isEditing ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.85rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.85rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-secondary)' }}>Employee ID:</span>
                   <strong style={{ color: 'var(--text-primary)' }}>{selectedEmployee.employeeId}</strong>
@@ -191,15 +193,15 @@ export default function EmployeeManager({ onError }) {
                   <span style={{ color: 'var(--text-secondary)' }}>Job Title:</span>
                   <span>{selectedEmployee.position}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: 'var(--text-secondary)' }}>System Access:</span>
-                  <span className={`badge ${selectedEmployee.role !== 'EMPLOYEE' ? 'badge-present' : 'badge-leave'}`}>
+                  <span className={`role-pill role-${selectedEmployee.role}`}>
                     {selectedEmployee.role}
                   </span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-secondary)' }}>Location:</span>
-                  <span>{selectedEmployee.address}</span>
+                  <span>{selectedEmployee.address || 'Redmond WA'}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-secondary)' }}>Join Date:</span>
@@ -209,19 +211,19 @@ export default function EmployeeManager({ onError }) {
                 <button 
                   onClick={() => setIsEditing(true)}
                   className="btn btn-secondary"
-                  style={{ marginTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                  style={{ marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                 >
-                  <Edit2 size={14} /> Update Access Role
+                  <Edit2 size={13} /> Update Access Role
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleUpdate} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>System Role</label>
+              <form onSubmit={handleUpdate} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>System Role</label>
                   <select
                     value={editRole}
                     onChange={(e) => setEditRole(e.target.value)}
-                    className="input-field"
+                    className="form-select"
                   >
                     <option value="EMPLOYEE">EMPLOYEE</option>
                     <option value="HR">HR</option>
@@ -229,7 +231,7 @@ export default function EmployeeManager({ onError }) {
                   </select>
                 </div>
 
-                <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
                   <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
                     Save Role
                   </button>

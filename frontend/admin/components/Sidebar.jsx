@@ -12,21 +12,22 @@ export default function Sidebar({ currentTab, setCurrentTab }) {
 
   return (
     <aside className="glass-panel" style={{
-      padding: '24px 16px',
-      width: '260px',
+      padding: '20px 14px',
+      width: '240px',
       display: 'flex',
       flexDirection: 'column',
-      gap: '8px',
+      gap: '6px',
       height: 'fit-content',
-      minHeight: '400px'
+      background: '#ffffff',
+      border: '1px solid #e2e8f0'
     }}>
-      <div style={{ padding: '0 12px 16px 12px', borderBottom: '1px solid var(--border-glass)', marginBottom: '16px' }}>
-        <p style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontWeight: 700 }}>
-          Admin Controls
+      <div style={{ padding: '0 10px 12px 10px', borderBottom: '1px solid #e2e8f0', marginBottom: '8px' }}>
+        <p style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 700 }}>
+          Admin Navigation
         </p>
       </div>
 
-      <nav style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+      <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
         {menuItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;
@@ -37,14 +38,14 @@ export default function Sidebar({ currentTab, setCurrentTab }) {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '12px',
-                padding: '12px 16px',
+                gap: '10px',
+                padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
                 border: 'none',
-                background: isActive ? 'var(--primary-glow)' : 'transparent',
+                background: isActive ? '#e0e7ff' : 'transparent',
                 color: isActive ? 'var(--primary)' : 'var(--text-secondary)',
-                fontWeight: isActive ? 600 : 500,
-                fontSize: '0.9rem',
+                fontWeight: isActive ? 700 : 500,
+                fontSize: '0.875rem',
                 textAlign: 'left',
                 cursor: 'pointer',
                 transition: 'all var(--transition-fast)',
@@ -52,7 +53,7 @@ export default function Sidebar({ currentTab, setCurrentTab }) {
                 borderLeft: isActive ? '3px solid var(--primary)' : '3px solid transparent'
               }}
             >
-              <Icon size={18} color={isActive ? 'var(--primary)' : 'var(--text-secondary)'} />
+              <Icon size={17} color={isActive ? 'var(--primary)' : 'var(--text-secondary)'} />
               {item.label}
             </button>
           );

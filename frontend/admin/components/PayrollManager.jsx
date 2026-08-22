@@ -65,9 +65,9 @@ export default function PayrollManager({ onError }) {
   const computedNet = Number(editBasic) + Number(editAllowances) - Number(editDeductions);
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 700, marginBottom: '6px' }}>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 700, marginBottom: '4px' }}>
           Payroll & Salary Management
         </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
@@ -75,7 +75,7 @@ export default function PayrollManager({ onError }) {
         </p>
       </div>
 
-      <div className="glass-panel" style={{ padding: '24px' }}>
+      <div className="glass-panel" style={{ padding: '16px' }}>
         {loading ? (
           <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
             <RefreshCw size={24} className="animate-spin" />
@@ -99,24 +99,24 @@ export default function PayrollManager({ onError }) {
               <tbody>
                 {payrolls.map((pay) => (
                   <tr key={pay.employeeId}>
-                    <td style={{ fontWeight: 600, color: 'var(--primary)' }}>{pay.employeeId}</td>
-                    <td style={{ fontWeight: 600 }}>{pay.name}</td>
+                    <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{pay.employeeId}</td>
+                    <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{pay.name}</td>
                     <td>{pay.department}</td>
                     <td>${pay.basicSalary.toLocaleString()}</td>
-                    <td>${pay.allowances.toLocaleString()}</td>
-                    <td>${pay.deductions.toLocaleString()}</td>
-                    <td style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '0.95rem' }}>
+                    <td style={{ color: '#047857' }}>+${pay.allowances.toLocaleString()}</td>
+                    <td style={{ color: '#b91c1c' }}>-${pay.deductions.toLocaleString()}</td>
+                    <td style={{ color: 'var(--primary)', fontWeight: 800, fontSize: '0.95rem' }}>
                       ${pay.netSalary.toLocaleString()}
                     </td>
-                    <td style={{ color: 'var(--text-secondary)' }}>{pay.lastPaidDate}</td>
+                    <td style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{pay.lastPaidDate}</td>
                     <td>
                       <div style={{ display: 'flex', justifyContent: 'center' }}>
                         <button
                           onClick={() => handleOpenEditModal(pay)}
                           className="btn btn-secondary"
-                          style={{ padding: '6px 12px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          style={{ padding: '5px 10px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                         >
-                          <Edit3 size={12} /> Adjust Salary
+                          <Edit3 size={13} /> Adjust Salary
                         </button>
                       </div>
                     </td>
@@ -130,9 +130,9 @@ export default function PayrollManager({ onError }) {
 
       {selectedPayroll && (
         <div className="modal-overlay">
-          <div className="glass-panel modal-content animate-fade-in">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 700 }}>
+          <div className="modal-content animate-fade-in">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', fontWeight: 700 }}>
                 Adjust Salary Structure
               </h3>
               <button
@@ -143,15 +143,14 @@ export default function PayrollManager({ onError }) {
               </button>
             </div>
 
-            <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '14px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.85rem' }}>
-              <p style={{ fontWeight: 600 }}>{selectedPayroll.name}</p>
-              <p style={{ color: 'var(--text-secondary)' }}>Employee ID: {selectedPayroll.employeeId}</p>
-              <p style={{ color: 'var(--text-secondary)' }}>Department: {selectedPayroll.department}</p>
+            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '0.85rem' }}>
+              <p style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{selectedPayroll.name}</p>
+              <p style={{ color: 'var(--text-secondary)' }}>Employee ID: {selectedPayroll.employeeId} | Dept: {selectedPayroll.department}</p>
             </div>
 
-            <form onSubmit={handleSaveStructure} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Basic Monthly Salary ($)</label>
+            <form onSubmit={handleSaveStructure} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div className="form-group">
+                <label className="form-label">Basic Monthly Salary ($)</label>
                 <input
                   type="number"
                   value={editBasic}
@@ -162,8 +161,8 @@ export default function PayrollManager({ onError }) {
                 />
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Allowances ($)</label>
+              <div className="form-group">
+                <label className="form-label">Allowances ($)</label>
                 <input
                   type="number"
                   value={editAllowances}
@@ -174,8 +173,8 @@ export default function PayrollManager({ onError }) {
                 />
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Deductions ($)</label>
+              <div className="form-group">
+                <label className="form-label">Deductions ($)</label>
                 <input
                   type="number"
                   value={editDeductions}
@@ -186,25 +185,26 @@ export default function PayrollManager({ onError }) {
                 />
               </div>
 
-              <div className="glass-panel" style={{
-                padding: '16px',
-                background: 'var(--primary-glow)',
-                border: '1px solid rgba(99, 102, 241, 0.2)',
+              <div style={{
+                padding: '14px',
+                background: '#e0e7ff',
+                borderRadius: '8px',
+                border: '1px solid #c7d2fe',
                 display: 'flex',
-                justifyContent: 'space-between',
+                justify: 'space-between',
                 alignItems: 'center',
-                marginTop: '6px'
+                marginTop: '4px'
               }}>
                 <div>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Calculated Net Salary</span>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Basic + Allowances - Deductions</p>
+                  <span style={{ fontSize: '0.75rem', color: '#4338ca', fontWeight: 600 }}>CALCULATED NET SALARY</span>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Basic + Allowances - Deductions</p>
                 </div>
-                <strong style={{ fontSize: '1.25rem', color: 'var(--primary)', fontFamily: 'var(--font-display)' }}>
+                <strong style={{ fontSize: '1.25rem', color: '#4338ca', fontFamily: 'var(--font-display)' }}>
                   ${computedNet.toLocaleString()}
                 </strong>
               </div>
 
-              <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
                 <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
                   Apply & Save Structure
                 </button>

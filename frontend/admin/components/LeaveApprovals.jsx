@@ -55,18 +55,17 @@ export default function LeaveApprovals({ onError }) {
     }
   };
 
-  const getStatusStyle = (status) => {
-    switch (status.toUpperCase()) {
-      case 'APPROVED': return { color: 'var(--secondary)', fontWeight: 700 };
-      case 'REJECTED': return { color: 'var(--danger)', fontWeight: 700 };
-      default: return { color: 'var(--warning)', fontWeight: 700 };
-    }
+  const getStatusBadge = (status) => {
+    const s = (status || '').toUpperCase();
+    if (s === 'APPROVED') return <span className="badge badge-present">Approved</span>;
+    if (s === 'REJECTED') return <span className="badge badge-absent">Rejected</span>;
+    return <span className="badge badge-halfday">Pending</span>;
   };
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 700, marginBottom: '6px' }}>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 700, marginBottom: '4px' }}>
           Leave Approval Queue
         </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
@@ -74,21 +73,20 @@ export default function LeaveApprovals({ onError }) {
         </p>
       </div>
 
-      <div style={{ display: 'flex', gap: '10px', borderBottom: '1px solid var(--border-glass)', pb: '12px' }}>
+      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
         {['Pending', 'Approved', 'Rejected', 'All'].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             style={{
-              padding: '8px 18px',
-              background: activeTab === tab ? 'var(--primary-glow)' : 'transparent',
+              padding: '6px 16px',
+              background: activeTab === tab ? '#e0e7ff' : 'transparent',
               border: 'none',
               color: activeTab === tab ? 'var(--primary)' : 'var(--text-secondary)',
               fontWeight: 600,
-              fontSize: '0.9rem',
+              fontSize: '0.85rem',
               cursor: 'pointer',
-              borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0',
-              borderBottom: activeTab === tab ? '2px solid var(--primary)' : '2px solid transparent',
+              borderRadius: 'var(--radius-sm)',
               outline: 'none',
               transition: 'all var(--transition-fast)'
             }}
@@ -98,7 +96,7 @@ export default function LeaveApprovals({ onError }) {
         ))}
       </div>
 
-      <div className="glass-panel" style={{ padding: '20px' }}>
+      <div className="glass-panel" style={{ padding: '16px' }}>
         {loading ? (
           <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
             <RefreshCw size={24} className="animate-spin" />
@@ -122,7 +120,7 @@ export default function LeaveApprovals({ onError }) {
                   <tr key={req.id}>
                     <td>
                       <div>
-                        <p style={{ fontWeight: 600 }}>{req.name}</p>
+                        <p style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{req.name}</p>
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{req.employeeId}</span>
                       </div>
                     </td>
@@ -135,29 +133,41 @@ export default function LeaveApprovals({ onError }) {
                         <span>{req.startDate} to {req.endDate}</span>
                       </div>
                     </td>
-                    <td style={{ maxWidth: '240px', fontStyle: 'italic', fontSize: '0.8rem' }}>
+                    <td style={{ maxWidth: '240px', fontStyle: 'italic', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       "{req.remarks}"
                     </td>
-                    <td style={getStatusStyle(req.status)}>{req.status}</td>
+                    <td>{getStatusBadge(req.status)}</td>
                     <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', maxWidth: '200px' }}>
                       {req.adminComment || <span style={{ color: 'var(--text-muted)' }}>--</span>}
                     </td>
                     {activeTab === 'Pending' && (
                       <td>
-                        <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                        <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
                           <button
                             onClick={() => handleOpenActionModal(req, 'APPROVE')}
-                            className="btn btn-primary"
-                            style={{ padding: '6px 12px', fontSize: '0.75rem', background: 'var(--secondary)', boxShadow: 'none' }}
+                            className="btn"
+                            style={{ 
+                              padding: '5px 10px', 
+                              fontSize: '0.75rem', 
+                              background: '#ecfdf5', 
+                              color: '#047857', 
+                              border: '1px solid #a7f3d0' 
+                            }}
                           >
-                            <CheckCircle size={14} /> Approve
+                            <CheckCircle size={13} /> Approve
                           </button>
                           <button
                             onClick={() => handleOpenActionModal(req, 'REJECT')}
-                            className="btn btn-danger"
-                            style={{ padding: '6px 12px', fontSize: '0.75rem', boxShadow: 'none' }}
+                            className="btn"
+                            style={{ 
+                              padding: '5px 10px', 
+                              fontSize: '0.75rem', 
+                              background: '#fef2f2', 
+                              color: '#b91c1c', 
+                              border: '1px solid #fecdd3' 
+                            }}
                           >
-                            <XCircle size={14} /> Reject
+                            <XCircle size={13} /> Reject
                           </button>
                         </div>
                       </td>
@@ -167,7 +177,7 @@ export default function LeaveApprovals({ onError }) {
                 {requests.length === 0 && (
                   <tr>
                     <td colSpan={activeTab === 'Pending' ? 7 : 6} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px' }}>
-                      No leave requests.
+                      No leave requests in this category.
                     </td>
                   </tr>
                 )}
@@ -179,15 +189,15 @@ export default function LeaveApprovals({ onError }) {
 
       {actionRequest && (
         <div className="modal-overlay">
-          <div className="glass-panel modal-content animate-fade-in">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <div className="modal-content animate-fade-in">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h3 style={{
                 fontFamily: 'var(--font-display)',
-                fontSize: '1.2rem',
+                fontSize: '1.15rem',
                 fontWeight: 700,
-                color: actionType === 'APPROVE' ? 'var(--secondary)' : 'var(--danger)'
+                color: actionType === 'APPROVE' ? '#047857' : '#b91c1c'
               }}>
-                {actionType === 'APPROVE' ? 'Approve Request' : 'Reject Request'}
+                {actionType === 'APPROVE' ? 'Approve Leave Request' : 'Reject Leave Request'}
               </h3>
               <button
                 onClick={() => setActionRequest(null)}
@@ -197,34 +207,34 @@ export default function LeaveApprovals({ onError }) {
               </button>
             </div>
 
-            <div style={{ background: 'rgba(255,255,255,0.02)', padding: '14px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.85rem' }}>
-              <p style={{ fontWeight: 600, marginBottom: '4px' }}>{actionRequest.name} ({actionRequest.employeeId})</p>
+            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '0.85rem' }}>
+              <p style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '2px' }}>{actionRequest.name} ({actionRequest.employeeId})</p>
               <p style={{ color: 'var(--text-secondary)' }}>Type: {actionRequest.leaveType} Leave</p>
               <p style={{ color: 'var(--text-secondary)' }}>Dates: {actionRequest.startDate} to {actionRequest.endDate}</p>
             </div>
 
-            <form onSubmit={handleSubmitAction} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <MessageSquare size={12} /> Add Comment remarks
+            <form onSubmit={handleSubmitAction} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div className="form-group">
+                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <MessageSquare size={13} /> Admin Review Comments
                 </label>
                 <textarea
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="Approve reasons..."
+                  placeholder="Provide review remarks or reasons..."
                   className="input-field"
                   style={{ minHeight: '80px', resize: 'vertical' }}
                   required
                 />
               </div>
 
-              <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+              <div style={{ display: 'flex', gap: '10px' }}>
                 <button
                   type="submit"
                   className="btn"
                   style={{
                     flex: 1,
-                    background: actionType === 'APPROVE' ? 'var(--secondary)' : 'var(--danger)',
+                    background: actionType === 'APPROVE' ? '#059669' : '#dc2626',
                     color: '#fff'
                   }}
                 >

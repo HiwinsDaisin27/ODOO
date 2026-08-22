@@ -1,15 +1,14 @@
-const express = require('express');
+import express from 'express';
+import profileRoutes from './profile/routes.js';
+import attendanceRoutes from './attendance/routes.js';
+import leaveRoutes from './leave/routes.js';
+import payrollRoutes from './payroll/routes.js';
+
 const router = express.Router();
 
-const profileRoutes = require('./profile/routes');
-const attendanceRoutes = require('./attendance/routes');
-const leaveRoutes = require('./leave/routes');
-const payrollRoutes = require('./payroll/routes');
-
-// Define Employee module routes
 router.use('/profile', profileRoutes);
 router.use('/attendance', attendanceRoutes);
 router.use('/leave', leaveRoutes);
 router.use('/payroll', payrollRoutes);
 
-module.exports = router;
+export default router;
