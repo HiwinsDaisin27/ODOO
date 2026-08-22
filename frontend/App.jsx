@@ -5,6 +5,7 @@ import { SignIn } from './auth/SignIn.jsx';
 import { SignUp } from './auth/SignUp.jsx';
 import { ProtectedRoute } from './shared/ProtectedRoute.jsx';
 import { apiRequest } from './shared/apiClient.js';
+import AdminDashboard from './admin/AdminDashboard.jsx';
 import './shared/theme.css';
 
 function DashboardContent({ activeTab }) {
@@ -82,34 +83,7 @@ function DashboardContent({ activeTab }) {
         </div>
       ) : (
         <ProtectedRoute allowedRoles={['HR', 'ADMIN']}>
-          <div>
-            <h2 style={{ fontSize: '1.3rem', marginBottom: '1rem', color: 'var(--accent-amber)' }}>
-              🛡️ HR / Admin Management View (Agent 3 Integration Slot)
-            </h2>
-            <div className="glass-card" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
-              <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>
-                This section is reserved for <strong>Agent 3</strong> to mount Leave Approvals and Payroll Management features.
-              </p>
-
-              <h3 style={{ fontSize: '1rem', marginBottom: '0.75rem', marginTop: '1.5rem' }}>
-                🧪 Agent 1 Admin Privilege Tester:
-              </h3>
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <button
-                  className="btn-secondary"
-                  onClick={() => testEndpoint('/auth/protected-hr')}
-                >
-                  Test HR Approval Route
-                </button>
-                <button
-                  className="btn-secondary"
-                  onClick={() => testEndpoint('/auth/protected-admin')}
-                >
-                  Test System Admin Control Route
-                </button>
-              </div>
-            </div>
-          </div>
+          <AdminDashboard />
         </ProtectedRoute>
       )}
 

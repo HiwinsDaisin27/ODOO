@@ -1,14 +1,15 @@
 /**
  * Dayflow Frontend API wrapper for Admin / HR operations (Agent 3 portion).
  * Configured to communicate with /api/v1/admin database endpoints.
+ * Uses the real JWT token stored by Agent 1's auth flow.
  */
 
 const getHeaders = () => {
-  const activeRole = localStorage.getItem('dayflow_active_role') || 'ADMIN';
-  const token = `test-${activeRole.toLowerCase()}`;
+  // Read real JWT from Agent 1's auth flow (stored in localStorage by AuthContext.jsx)
+  const token = localStorage.getItem('token') || localStorage.getItem('dayflow_token');
   return {
     'Content-Type': 'application/json',
-    'Authorization': `Bearer ${token}`
+    ...(token ? { 'Authorization': `Bearer ${token}` } : {})
   };
 };
 
@@ -22,7 +23,7 @@ const handleResponse = async (response) => {
   
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || 'API Request failed');
+    throw new Error(data.error?.message || data.error || 'API Request failed');
   }
   return data;
 };
