@@ -1,15 +1,23 @@
 /**
  * Dayflow Frontend API wrapper for Admin / HR operations (Agent 3 portion).
  * Configured to communicate with /api/v1/admin database endpoints.
- * Uses the real JWT token stored by Agent 1's auth flow.
+ * Supports both real JWT sessions from AuthContext and role simulator bypass tokens.
  */
 
 const getHeaders = () => {
-  // Read real JWT from Agent 1's auth flow (stored in localStorage by AuthContext.jsx)
-  const token = localStorage.getItem('token') || localStorage.getItem('dayflow_token');
+  const activeRole = localStorage.getItem('dayflow_active_role');
+  let token = localStorage.getItem('token') || localStorage.getItem('dayflow_token');
+
+  // If role simulator is active or no JWT is present, fallback to simulator token
+  if (activeRole && !token) {
+    token = `test-${activeRole.toLowerCase()}`;
+  } else if (!token) {
+    token = `test-admin`;
+  }
+
   return {
     'Content-Type': 'application/json',
-    ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+    'Authorization': `Bearer ${token}`
   };
 };
 
