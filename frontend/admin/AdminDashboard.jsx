@@ -7,27 +7,17 @@ import EmployeeManager from './components/EmployeeManager';
 import OrgAttendance from './components/OrgAttendance';
 import LeaveApprovals from './components/LeaveApprovals';
 import PayrollManager from './components/PayrollManager';
+import { useAuth } from '../shared/AuthContext.jsx';
 
-/**
- * Top-level Agent 3 Admin Panel exported component.
- * Mounted by Agent 1 inside the primary HR/Admin Portal workspace.
- */
 export default function AdminDashboard() {
-  const [activeRole, setActiveRole] = useState(() => {
-    return localStorage.getItem('dayflow_active_role') || 'ADMIN';
-  });
-
+  const { user } = useAuth();
+  const userRole = (user?.role || 'ADMIN').toUpperCase();
   const [currentTab, setCurrentTab] = useState('dashboard');
   const [hasError, setHasError] = useState(null);
 
-  const handleRoleChange = (role) => {
-    setActiveRole(role);
-    setHasError(null);
-  };
-
   useEffect(() => {
     setHasError(null);
-  }, [currentTab, activeRole]);
+  }, [currentTab, userRole]);
 
   const handleTabError = (errType) => {
     if (errType === 'FORBIDDEN') {
@@ -36,37 +26,30 @@ export default function AdminDashboard() {
   };
 
   const renderActiveTab = () => {
-    if (hasError === 'FORBIDDEN' || activeRole === 'EMPLOYEE') {
-      return (
-        <ForbiddenView 
-          activeRole={activeRole} 
-          onResetRole={(role) => handleRoleChange(role)} 
-        />
-      );
+    if (hasError === 'FORBIDDEN' || userRole === 'EMPLOYEE') {
+      return <ForbiddenView activeRole={userRole} />;
     }
 
     switch (currentTab) {
       case 'dashboard':
-        return <AdminOverview onError={handleTabError} />;
+        return <AdminOverview onError={handleTabError} userRole={userRole} />;
       case 'employees':
-        return <EmployeeManager onError={handleTabError} />;
+        return <EmployeeManager onError={handleTabError} userRole={userRole} />;
       case 'attendance':
-        return <OrgAttendance onError={handleTabError} />;
+        return <OrgAttendance onError={handleTabError} userRole={userRole} />;
       case 'leave':
-        return <LeaveApprovals onError={handleTabError} />;
+        return <LeaveApprovals onError={handleTabError} userRole={userRole} />;
       case 'payroll':
-        return <PayrollManager onError={handleTabError} />;
+        return <PayrollManager onError={handleTabError} userRole={userRole} />;
       default:
-        return <AdminOverview onError={handleTabError} />;
+        return <AdminOverview onError={handleTabError} userRole={userRole} />;
     }
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      {/* Simulation Header */}
-      <Header activeRole={activeRole} onRoleChange={handleRoleChange} />
+      <Header />
 
-      {/* Main View Split */}
       <div style={{ display: 'flex', gap: '24px', width: '100%', alignItems: 'flex-start' }}>
         <Sidebar currentTab={currentTab} setCurrentTab={setCurrentTab} />
         

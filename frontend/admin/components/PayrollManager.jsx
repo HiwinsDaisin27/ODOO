@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '../api/adminApi';
-import { Edit3, X, RefreshCw } from 'lucide-react';
+import { Edit3, X, RefreshCw, Info } from 'lucide-react';
 
-export default function PayrollManager({ onError }) {
+export default function PayrollManager({ onError, userRole }) {
   const [payrolls, setPayrolls] = useState([]);
   const [selectedPayroll, setSelectedPayroll] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -11,6 +11,8 @@ export default function PayrollManager({ onError }) {
   const [editBasic, setEditBasic] = useState(0);
   const [editAllowances, setEditAllowances] = useState(0);
   const [editDeductions, setEditDeductions] = useState(0);
+
+  const isHR = (userRole || '').toUpperCase() === 'HR';
 
   const fetchPayroll = async () => {
     try {
@@ -46,7 +48,7 @@ export default function PayrollManager({ onError }) {
     try {
       const employees = await adminApi.getEmployees(selectedPayroll.name);
       const match = employees.find(e => e.employeeId === selectedPayroll.employeeId);
-      const targetUserId = match ? match.id : selectedPayroll.employeeId;
+      const targetUserId = match ? match.id : (selectedPayroll.userId || selectedPayroll.employeeId);
 
       await adminApi.updateSalaryStructure(
         targetUserId,
@@ -70,9 +72,18 @@ export default function PayrollManager({ onError }) {
           Payroll & Salary Management
         </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-          Adjust salaries, allowance splits and tax deductions company-wide. Changes update net outlay totals instantly.
+          {isHR 
+            ? 'Adjust salary structures for Employees. (Note: HR payroll structures are managed by ADMIN).'
+            : 'Adjust salaries, allowance splits and tax deductions company-wide for HR and Employee staff.'}
         </p>
       </div>
+
+      {isHR && (
+        <div style={{ padding: '10px 14px', background: '#e0e7ff', border: '1px solid #c7d2fe', borderRadius: '8px', fontSize: '0.8rem', color: '#4338ca', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Info size={16} />
+          <span><strong>HR Scope active:</strong> Displaying payroll records for Employee role staff only. HR payroll is managed by ADMIN.</span>
+        </div>
+      )}
 
       <div className="glass-panel" style={{ padding: '16px' }}>
         {loading ? (
@@ -98,7 +109,14 @@ export default function PayrollManager({ onError }) {
                 {payrolls.map((pay) => (
                   <tr key={pay.employeeId}>
                     <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{pay.employeeId}</td>
-                    <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{pay.name}</td>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{pay.name}</span>
+                        <span className={`role-pill role-${pay.role || 'EMPLOYEE'}`} style={{ fontSize: '0.65rem', padding: '2px 6px' }}>
+                          {pay.role || 'EMPLOYEE'}
+                        </span>
+                      </div>
+                    </td>
                     <td>{pay.department}</td>
                     <td style={{ textAlign: 'right' }}>${pay.basicSalary.toLocaleString()}</td>
                     <td style={{ textAlign: 'right', color: '#047857' }}>+${pay.allowances.toLocaleString()}</td>
@@ -119,6 +137,13 @@ export default function PayrollManager({ onError }) {
                     </td>
                   </tr>
                 ))}
+                {payrolls.length === 0 && (
+                  <tr>
+                    <td colSpan={8} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px' }}>
+                      No payroll records available.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

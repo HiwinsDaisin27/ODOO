@@ -1,26 +1,38 @@
 import { getDb } from '../../core/database/db.js';
 
 /**
- * Retrieve all leave requests from SQLite leave_requests table.
- * Supports status filtering (PENDING, APPROVED, REJECTED).
+ * Retrieve leave requests from SQLite leave_requests table with RBAC scope:
+ * - HR users can ONLY see leave requests from 'EMPLOYEE' users.
+ * - ADMIN users can see leave requests from 'EMPLOYEE' and 'HR' users.
  */
 export function getLeaveRequests(req, res) {
   const db = getDb();
   const { status } = req.query;
+  const callerRole = (req.user?.role || 'ADMIN').toUpperCase();
 
   let sql = `
     SELECT lr.id, lr.user_id as userId, lr.employee_id as employeeId, 
            lr.leave_type as leaveType, lr.start_date as startDate, 
            lr.end_date as endDate, lr.reason, lr.status, lr.admin_comments as adminComment,
+           u.role as applicantRole,
            (ep.first_name || ' ' || ep.last_name) as name
     FROM leave_requests lr
     JOIN users u ON lr.user_id = u.id
     LEFT JOIN employee_profiles ep ON u.id = ep.user_id
+    WHERE 1=1
   `;
   const params = [];
 
+  // HR scope restriction: HR cannot view leave requests of other HRs or ADMINs
+  if (callerRole === 'HR') {
+    sql += " AND u.role = 'EMPLOYEE'";
+  } else if (callerRole === 'ADMIN') {
+    // ADMIN manages HR and EMPLOYEE leave requests
+    sql += " AND u.role IN ('EMPLOYEE', 'HR')";
+  }
+
   if (status) {
-    sql += " WHERE lr.status = ?";
+    sql += " AND lr.status = ?";
     params.push(status.toUpperCase());
   }
 
@@ -32,6 +44,7 @@ export function getLeaveRequests(req, res) {
       userId: r.userId,
       employeeId: r.employeeId,
       name: r.name || 'Anonymous',
+      applicantRole: r.applicantRole,
       leaveType: r.leaveType.charAt(0) + r.leaveType.slice(1).toLowerCase(), // SICK -> Sick
       startDate: r.startDate,
       endDate: r.endDate,
@@ -49,14 +62,14 @@ export function getLeaveRequests(req, res) {
 
 /**
  * Approve or Reject a leave request with remarks/comments.
- * Body: { requestId, status: 'APPROVED'|'REJECTED', adminComments }
+ * HR can ONLY approve/reject leave for EMPLOYEE role users.
+ * ADMIN approves/rejects leave for HR and EMPLOYEE role users.
  */
 export function approveRejectLeave(req, res) {
   const db = getDb();
+  const callerRole = (req.user?.role || 'ADMIN').toUpperCase();
   
-  // Destructure supporting both variations (requestId/id, adminComments/adminComment) for compatibility
   const { requestId, id, status, adminComments, adminComment } = req.body;
-  
   const targetId = requestId || id;
   const targetStatus = (status || '').toUpperCase();
   const targetComment = adminComments !== undefined ? adminComments : adminComment;
@@ -70,12 +83,24 @@ export function approveRejectLeave(req, res) {
   }
 
   try {
-    const result = db.prepare("UPDATE leave_requests SET status = ?, admin_comments = ? WHERE id = ?")
-                     .run(targetStatus, targetComment || '', targetId);
+    // Verify target applicant's role
+    const leaveReq = db.prepare(`
+      SELECT lr.id, u.role as applicantRole 
+      FROM leave_requests lr
+      JOIN users u ON lr.user_id = u.id 
+      WHERE lr.id = ?
+    `).get(targetId);
 
-    if (result.changes === 0) {
+    if (!leaveReq) {
       return res.status(404).json({ error: 'Leave request not found' });
     }
+
+    if (callerRole === 'HR' && leaveReq.applicantRole !== 'EMPLOYEE') {
+      return res.status(403).json({ error: 'Forbidden: HR managers can only approve or reject leave for Employees' });
+    }
+
+    db.prepare("UPDATE leave_requests SET status = ?, admin_comments = ? WHERE id = ?")
+      .run(targetStatus, targetComment || '', targetId);
 
     res.json({
       message: 'Leave request status updated successfully',

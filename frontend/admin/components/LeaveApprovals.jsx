@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '../api/adminApi';
-import { CheckCircle, XCircle, Calendar, RefreshCw, X, MessageSquare } from 'lucide-react';
+import { CheckCircle, XCircle, Calendar, RefreshCw, X, MessageSquare, Info } from 'lucide-react';
 
-export default function LeaveApprovals({ onError }) {
+export default function LeaveApprovals({ onError, userRole }) {
   const [requests, setRequests] = useState([]);
   const [activeTab, setActiveTab] = useState('Pending'); // Pending, Approved, Rejected, All
   const [loading, setLoading] = useState(true);
   
   // Modal State
-  const [actionRequest, setActionRequest] = useState(null); // request object
-  const [actionType, setActionType] = useState(''); // 'APPROVE' or 'REJECT'
+  const [actionRequest, setActionRequest] = useState(null);
+  const [actionType, setActionType] = useState('');
   const [comment, setComment] = useState('');
+
+  const isHR = (userRole || '').toUpperCase() === 'HR';
 
   const fetchLeaveRequests = async () => {
     try {
@@ -69,9 +71,18 @@ export default function LeaveApprovals({ onError }) {
           Leave Approval Queue
         </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-          Evaluate employee leave applications. Submitting reviews updates status immediately.
+          {isHR 
+            ? 'Evaluate employee time-off applications. (Note: HR leave requests are handled exclusively by System ADMINs).' 
+            : 'Evaluate organization-wide leave applications for HR and Employee staff.'}
         </p>
       </div>
+
+      {isHR && (
+        <div style={{ padding: '10px 14px', background: '#e0e7ff', border: '1px solid #c7d2fe', borderRadius: '8px', fontSize: '0.8rem', color: '#4338ca', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Info size={16} />
+          <span><strong>HR Scope active:</strong> Displaying leave requests for Employee role staff only. HR leave requests are managed by ADMIN.</span>
+        </div>
+      )}
 
       <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
         {['Pending', 'Approved', 'Rejected', 'All'].map((tab) => (
@@ -106,8 +117,8 @@ export default function LeaveApprovals({ onError }) {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th style={{ width: '22%' }}>Employee</th>
-                  <th style={{ width: '14%' }}>Leave Type</th>
+                  <th style={{ width: '22%' }}>Applicant</th>
+                  <th style={{ width: '12%' }}>Leave Type</th>
                   <th style={{ width: '22%' }}>Duration / Date Range</th>
                   <th style={{ width: '22%' }}>Reason / Remarks</th>
                   <th style={{ width: '10%', textAlign: 'center' }}>Status</th>
@@ -120,7 +131,12 @@ export default function LeaveApprovals({ onError }) {
                   <tr key={req.id}>
                     <td>
                       <div>
-                        <p style={{ fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>{req.name}</p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <p style={{ fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>{req.name}</p>
+                          <span className={`role-pill role-${req.applicantRole || 'EMPLOYEE'}`} style={{ fontSize: '0.65rem', padding: '2px 6px' }}>
+                            {req.applicantRole || 'EMPLOYEE'}
+                          </span>
+                        </div>
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{req.employeeId}</span>
                       </div>
                     </td>

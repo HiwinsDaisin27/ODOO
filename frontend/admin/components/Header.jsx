@@ -1,23 +1,21 @@
 import React from 'react';
-import { Shield, RefreshCw } from 'lucide-react';
+import { Shield, UserCheck } from 'lucide-react';
+import { useAuth } from '../../shared/AuthContext.jsx';
 
-export default function Header({ activeRole, onRoleChange }) {
-  const handleRoleChange = (e) => {
-    const newRole = e.target.value;
-    localStorage.setItem('dayflow_active_role', newRole);
-    onRoleChange(newRole);
-  };
+export default function Header() {
+  const { user } = useAuth();
+  const userRole = (user?.role || 'ADMIN').toUpperCase();
 
   return (
     <header className="glass-panel" style={{
       display: 'flex',
-      justify: 'space-between',
+      justifyContent: 'space-between',
       alignItems: 'center',
       padding: '14px 24px',
       marginBottom: '20px',
       background: '#ffffff',
-      border: '1px solid #e2e8f0',
-      boxShadow: 'var(--shadow-sm)'
+      border: '1px solid #cbd5e1',
+      boxShadow: 'var(--shadow-card)'
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <div style={{
@@ -32,44 +30,31 @@ export default function Header({ activeRole, onRoleChange }) {
         </div>
         <div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
-            Dayflow <span style={{ color: 'var(--primary)', fontWeight: 600 }}>Admin Hub</span>
+            Dayflow <span style={{ color: 'var(--primary)', fontWeight: 600 }}>{userRole === 'ADMIN' ? 'Admin Hub' : 'HR Portal'}</span>
           </h1>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Organization control panel & management.</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            {userRole === 'ADMIN' ? 'Full Organization Control & System Administration' : 'Employee Leave & Payroll Operations'}
+          </span>
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <div style={{
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          padding: '4px 12px',
+          padding: '6px 14px',
           borderRadius: 'var(--radius-sm)',
           background: '#f8fafc',
           border: '1px solid #cbd5e1'
         }}>
-          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <RefreshCw size={13} /> Role Simulator:
+          <UserCheck size={14} color="var(--primary)" />
+          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+            Session Role:
           </span>
-          <select 
-            value={activeRole} 
-            onChange={handleRoleChange}
-            style={{ 
-              padding: '4px 8px', 
-              fontSize: '0.8rem', 
-              fontWeight: 700, 
-              color: activeRole === 'EMPLOYEE' ? '#dc2626' : '#059669',
-              background: '#ffffff',
-              border: '1px solid #cbd5e1',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              outline: 'none'
-            }}
-          >
-            <option value="ADMIN">ADMIN</option>
-            <option value="HR">HR</option>
-            <option value="EMPLOYEE">EMPLOYEE</option>
-          </select>
+          <span className={`role-pill role-${userRole}`}>
+            {userRole}
+          </span>
         </div>
       </div>
     </header>

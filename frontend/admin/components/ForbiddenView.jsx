@@ -1,18 +1,18 @@
 import React from 'react';
-import { ShieldAlert, RefreshCw } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 
-export default function ForbiddenView({ activeRole, onResetRole }) {
+export default function ForbiddenView({ activeRole }) {
   return (
     <div className="glass-panel animate-fade-in" style={{
       padding: '48px',
       textAlign: 'center',
       maxWidth: '600px',
-      margin: '80px auto',
-      border: '1px solid rgba(239, 68, 68, 0.2)',
-      boxShadow: '0 8px 32px 0 rgba(239, 68, 68, 0.1)'
+      margin: '60px auto',
+      border: '1px solid #fecdd3',
+      background: '#ffffff'
     }}>
       <div style={{
-        background: 'var(--danger-glow)',
+        background: '#fef2f2',
         width: '64px',
         height: '64px',
         borderRadius: '50%',
@@ -20,28 +20,23 @@ export default function ForbiddenView({ activeRole, onResetRole }) {
         alignItems: 'center',
         justifyContent: 'center',
         margin: '0 auto 24px auto',
-        border: '1px solid rgba(239, 68, 68, 0.3)'
+        border: '1px solid #fecdd3'
       }}>
-        <ShieldAlert size={36} color="var(--danger)" />
+        <ShieldAlert size={36} color="#dc2626" />
       </div>
 
-      <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 800, marginBottom: '12px', color: 'var(--danger)' }}>
-        403 Forbidden Access
+      <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 800, marginBottom: '12px', color: '#b91c1c' }}>
+        403 Access Restricted
       </h2>
       
-      <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: '1.6', marginBottom: '28px' }}>
-        You are logged in with role <strong style={{ color: 'var(--text-primary)' }}>EMPLOYEE</strong>. 
-        Administrative and HR management controls are restricted. The API endpoint rejected the request with status code 403.
+      <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: '1.6', marginBottom: '16px' }}>
+        You are currently logged in with privilege level <strong style={{ color: 'var(--text-primary)' }}>{activeRole || 'EMPLOYEE'}</strong>. 
+        Administrative and HR management controls require an HR or ADMIN account.
       </p>
 
-      <button 
-        onClick={() => onResetRole('ADMIN')}
-        className="btn btn-primary"
-        style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-      >
-        <RefreshCw size={16} />
-        Switch back to ADMIN
-      </button>
+      <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+        Please log in with an authorized HR or Admin account to access this module.
+      </p>
     </div>
   );
 }

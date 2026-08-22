@@ -95,11 +95,17 @@ export function getEmployeeById(req, res) {
 
 /**
  * Update administrative fields (role / status / position / department).
+ * ONLY ADMIN users can modify roles.
  */
 export function updateEmployee(req, res) {
   const db = getDb();
+  const callerRole = (req.user?.role || 'ADMIN').toUpperCase();
   const { id } = req.params;
   const { role } = req.body;
+
+  if (callerRole !== 'ADMIN') {
+    return res.status(403).json({ error: 'Forbidden: Only ADMIN users can assign user access roles' });
+  }
 
   if (!role) {
     return res.status(400).json({ error: 'Role parameter is required' });

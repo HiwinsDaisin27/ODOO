@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '../api/adminApi';
-import { Search, X, RefreshCw, Edit2 } from 'lucide-react';
+import { Search, X, RefreshCw, Edit2, ShieldAlert } from 'lucide-react';
 
-export default function EmployeeManager({ onError }) {
+export default function EmployeeManager({ onError, userRole }) {
   const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState('');
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editRole, setEditRole] = useState('');
+
+  const isHR = (userRole || '').toUpperCase() === 'HR';
 
   const fetchEmployees = async () => {
     try {
@@ -59,10 +61,10 @@ export default function EmployeeManager({ onError }) {
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
         <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 700, marginBottom: '4px' }}>
-          Employee Registry
+          Employee Directory
         </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-          Monitor system accounts and assign user access permissions (ADMIN/HR/EMPLOYEE).
+          {isHR ? 'View staff profiles and departments. (Role reassignments are managed by ADMIN)' : 'Monitor system accounts and assign user access permissions.'}
         </p>
       </div>
 
@@ -70,7 +72,7 @@ export default function EmployeeManager({ onError }) {
         {/* Main List */}
         <div className="glass-panel" style={{ padding: '16px', flex: 1, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ position: 'relative', width: '100%' }}>
-            <Search size={16} color="var(--text-muted)" style={{ position: 'absolute', left: '12px', top: '11px' }} />
+            <Search size={16} color="var(--text-muted)" style={{ position: 'absolute', left: '12px', top: '13px' }} />
             <input
               type="text"
               placeholder="Search by name, email, or employee ID..."
@@ -202,13 +204,20 @@ export default function EmployeeManager({ onError }) {
                   <span>{selectedEmployee.address || 'Redmond WA'}</span>
                 </div>
 
-                <button 
-                  onClick={() => setIsEditing(true)}
-                  className="btn btn-secondary"
-                  style={{ marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                >
-                  <Edit2 size={13} /> Update Access Role
-                </button>
+                {!isHR ? (
+                  <button 
+                    onClick={() => setIsEditing(true)}
+                    className="btn btn-secondary"
+                    style={{ marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                  >
+                    <Edit2 size={13} /> Update Access Role
+                  </button>
+                ) : (
+                  <div style={{ marginTop: '8px', padding: '8px 12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <ShieldAlert size={14} color="var(--warning)" />
+                    <span>Role modifications are reserved for System ADMINs.</span>
+                  </div>
+                )}
               </div>
             ) : (
               <form onSubmit={handleUpdate} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
