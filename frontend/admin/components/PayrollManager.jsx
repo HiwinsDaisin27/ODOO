@@ -44,7 +44,6 @@ export default function PayrollManager({ onError }) {
     if (!selectedPayroll) return;
 
     try {
-      // Find matching employee to get user_id or execute via matching query
       const employees = await adminApi.getEmployees(selectedPayroll.name);
       const match = employees.find(e => e.employeeId === selectedPayroll.employeeId);
       const targetUserId = match ? match.id : selectedPayroll.employeeId;
@@ -85,15 +84,14 @@ export default function PayrollManager({ onError }) {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Employee ID</th>
-                  <th>Employee Name</th>
-                  <th>Department</th>
-                  <th>Basic Salary</th>
-                  <th>Allowances</th>
-                  <th>Deductions</th>
-                  <th style={{ color: 'var(--primary)', fontWeight: 700 }}>Net Salary</th>
-                  <th>Last Payday</th>
-                  <th style={{ textAlign: 'center' }}>Configure</th>
+                  <th style={{ width: '12%' }}>ID</th>
+                  <th style={{ width: '22%' }}>Employee Name</th>
+                  <th style={{ width: '16%' }}>Department</th>
+                  <th style={{ width: '12%', textAlign: 'right' }}>Basic Salary</th>
+                  <th style={{ width: '12%', textAlign: 'right' }}>Allowances</th>
+                  <th style={{ width: '12%', textAlign: 'right' }}>Deductions</th>
+                  <th style={{ width: '14%', textAlign: 'right', color: 'var(--primary)', fontWeight: 700 }}>Net Salary</th>
+                  <th style={{ width: '12%', textAlign: 'center' }}>Configure</th>
                 </tr>
               </thead>
               <tbody>
@@ -102,19 +100,18 @@ export default function PayrollManager({ onError }) {
                     <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{pay.employeeId}</td>
                     <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{pay.name}</td>
                     <td>{pay.department}</td>
-                    <td>${pay.basicSalary.toLocaleString()}</td>
-                    <td style={{ color: '#047857' }}>+${pay.allowances.toLocaleString()}</td>
-                    <td style={{ color: '#b91c1c' }}>-${pay.deductions.toLocaleString()}</td>
-                    <td style={{ color: 'var(--primary)', fontWeight: 800, fontSize: '0.95rem' }}>
+                    <td style={{ textAlign: 'right' }}>${pay.basicSalary.toLocaleString()}</td>
+                    <td style={{ textAlign: 'right', color: '#047857' }}>+${pay.allowances.toLocaleString()}</td>
+                    <td style={{ textAlign: 'right', color: '#b91c1c' }}>-${pay.deductions.toLocaleString()}</td>
+                    <td style={{ textAlign: 'right', color: 'var(--primary)', fontWeight: 800, fontSize: '0.95rem' }}>
                       ${pay.netSalary.toLocaleString()}
                     </td>
-                    <td style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{pay.lastPaidDate}</td>
                     <td>
                       <div style={{ display: 'flex', justifyContent: 'center' }}>
                         <button
                           onClick={() => handleOpenEditModal(pay)}
                           className="btn btn-secondary"
-                          style={{ padding: '5px 10px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
+                          style={{ padding: '4px 10px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                         >
                           <Edit3 size={13} /> Adjust Salary
                         </button>

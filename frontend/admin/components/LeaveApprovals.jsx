@@ -106,13 +106,13 @@ export default function LeaveApprovals({ onError }) {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Employee</th>
-                  <th>Leave Type</th>
-                  <th>Duration / Date Range</th>
-                  <th>Reason / Remarks</th>
-                  <th>Status</th>
-                  <th>Admin Comments</th>
-                  {activeTab === 'Pending' && <th style={{ textAlign: 'center' }}>Actions</th>}
+                  <th style={{ width: '22%' }}>Employee</th>
+                  <th style={{ width: '14%' }}>Leave Type</th>
+                  <th style={{ width: '22%' }}>Duration / Date Range</th>
+                  <th style={{ width: '22%' }}>Reason / Remarks</th>
+                  <th style={{ width: '10%', textAlign: 'center' }}>Status</th>
+                  <th style={{ width: '10%' }}>Admin Comments</th>
+                  {activeTab === 'Pending' && <th style={{ width: '16%', textAlign: 'center' }}>Actions</th>}
                 </tr>
               </thead>
               <tbody>
@@ -120,7 +120,7 @@ export default function LeaveApprovals({ onError }) {
                   <tr key={req.id}>
                     <td>
                       <div>
-                        <p style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{req.name}</p>
+                        <p style={{ fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>{req.name}</p>
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{req.employeeId}</span>
                       </div>
                     </td>
@@ -133,11 +133,11 @@ export default function LeaveApprovals({ onError }) {
                         <span>{req.startDate} to {req.endDate}</span>
                       </div>
                     </td>
-                    <td style={{ maxWidth: '240px', fontStyle: 'italic', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <td style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontStyle: 'italic', fontSize: '0.8rem', color: 'var(--text-secondary)' }} title={req.remarks}>
                       "{req.remarks}"
                     </td>
-                    <td>{getStatusBadge(req.status)}</td>
-                    <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', maxWidth: '200px' }}>
+                    <td style={{ textAlign: 'center' }}>{getStatusBadge(req.status)}</td>
+                    <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={req.adminComment || ''}>
                       {req.adminComment || <span style={{ color: 'var(--text-muted)' }}>--</span>}
                     </td>
                     {activeTab === 'Pending' && (
@@ -147,8 +147,9 @@ export default function LeaveApprovals({ onError }) {
                             onClick={() => handleOpenActionModal(req, 'APPROVE')}
                             className="btn"
                             style={{ 
-                              padding: '5px 10px', 
+                              padding: '4px 10px', 
                               fontSize: '0.75rem', 
+                              height: '32px',
                               background: '#ecfdf5', 
                               color: '#047857', 
                               border: '1px solid #a7f3d0' 
@@ -160,8 +161,9 @@ export default function LeaveApprovals({ onError }) {
                             onClick={() => handleOpenActionModal(req, 'REJECT')}
                             className="btn"
                             style={{ 
-                              padding: '5px 10px', 
+                              padding: '4px 10px', 
                               fontSize: '0.75rem', 
+                              height: '32px',
                               background: '#fef2f2', 
                               color: '#b91c1c', 
                               border: '1px solid #fecdd3' 
