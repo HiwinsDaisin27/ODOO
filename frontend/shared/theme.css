@@ -193,27 +193,27 @@ body {
 }
 
 .form-label {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .form-input, .form-select, .input-field {
   width: 100%;
-  height: 38px;
-  padding: 0 12px;
+  height: 42px;
+  padding: 0 14px;
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: var(--radius-sm);
   color: var(--text-primary);
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   outline: none;
   transition: all 0.2s ease;
 }
 
 textarea.form-input, textarea.input-field {
   height: auto;
-  padding: 10px 12px;
+  padding: 10px 14px;
 }
 
 .form-input:focus, .form-select:focus, .input-field:focus {
@@ -225,64 +225,88 @@ textarea.form-input, textarea.input-field {
 .btn {
   font-family: var(--font-primary);
   font-weight: 600;
-  font-size: 0.85rem;
-  height: 38px;
-  padding: 0 16px;
+  font-size: 0.9rem;
+  height: 40px;
+  padding: 0 20px;
   border-radius: var(--radius-sm);
   border: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   transition: all var(--transition-normal);
   justify-content: center;
   white-space: nowrap;
 }
 
 .btn-primary {
+  height: 44px;
+  padding: 0 24px;
   background: var(--primary);
   color: #ffffff;
   border: none;
   border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 1px 3px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 2px 5px rgba(79, 70, 229, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .btn-primary:hover {
   background: var(--primary-hover);
-  box-shadow: 0 4px 8px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+  transform: translateY(-1px);
 }
 
 .btn-secondary {
-  padding: 0 14px;
-  height: 38px;
+  padding: 0 16px;
+  height: 40px;
   background: #ffffff;
   border: 1px solid #cbd5e1;
   color: var(--text-primary);
   border-radius: var(--radius-sm);
   cursor: pointer;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .btn-secondary:hover {
   background: #f8fafc;
   border-color: #94a3b8;
+  transform: translateY(-1px);
 }
 
 .btn-danger {
+  height: 40px;
+  padding: 0 16px;
   background: #fef2f2;
   color: var(--danger);
   border: 1px solid #fecdd3;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .btn-danger:hover {
   background: var(--danger);
   color: #ffffff;
+  transform: translateY(-1px);
 }
 
 /* Status Badges */
@@ -290,9 +314,9 @@ textarea.form-input, textarea.input-field {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 9999px;
-  font-size: 0.725rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -331,7 +355,7 @@ textarea.form-input, textarea.input-field {
   margin-bottom: 20px;
 }
 
-/* DATA TABLE STYLING - High contrast & clean borders */
+/* DATA TABLE STYLING */
 .data-table-container {
   width: 100%;
   overflow-x: auto;
@@ -362,7 +386,7 @@ textarea.form-input, textarea.input-field {
 }
 
 .data-table td {
-  padding: 12px 16px;
+  padding: 14px 16px;
   border-bottom: 1px solid #e2e8f0;
   color: #0f172a;
   font-size: 0.875rem;
@@ -414,7 +438,7 @@ textarea.form-input, textarea.input-field {
   color: #9f1239;
   padding: 0.75rem 1rem;
   border-radius: var(--radius-sm);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   margin-bottom: 1rem;
 }
 
@@ -424,6 +448,6 @@ textarea.form-input, textarea.input-field {
   color: #065f46;
   padding: 0.75rem 1rem;
   border-radius: var(--radius-sm);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   margin-bottom: 1rem;
 }

@@ -492,8 +492,24 @@ export default function EmployeePortal() {
                     />
                   </div>
 
-                  <button type="submit" className="btn-primary" disabled={leaveSubmitting} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <Send size={15} /> Submit Application
+                  <button 
+                    type="submit" 
+                    className="btn-primary" 
+                    disabled={leaveSubmitting} 
+                    style={{ 
+                      width: 'fit-content', 
+                      minWidth: '200px', 
+                      height: '44px', 
+                      fontSize: '0.95rem', 
+                      fontWeight: 700, 
+                      display: 'inline-flex', 
+                      alignItems: 'center', 
+                      justifyContent: 'center', 
+                      gap: '8px',
+                      marginTop: '6px'
+                    }}
+                  >
+                    <Send size={17} /> Submit Application
                   </button>
                 </form>
               </div>
