@@ -9,7 +9,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     async function loadUser() {
-      const token = localStorage.getItem('dayflow_token');
+      const token = localStorage.getItem('token') || localStorage.getItem('dayflow_token');
       if (!token) {
         setLoading(false);
         return;
@@ -20,6 +20,7 @@ export function AuthProvider({ children }) {
         setUser(data.user);
       } catch (err) {
         console.error('Failed to restore session:', err);
+        localStorage.removeItem('token');
         localStorage.removeItem('dayflow_token');
       } finally {
         setLoading(false);
@@ -35,6 +36,7 @@ export function AuthProvider({ children }) {
       body: JSON.stringify({ email, password })
     });
 
+    localStorage.setItem('token', data.token);
     localStorage.setItem('dayflow_token', data.token);
     setUser(data.user);
     return data.user;
@@ -46,6 +48,7 @@ export function AuthProvider({ children }) {
       body: JSON.stringify(userData)
     });
 
+    localStorage.setItem('token', data.token);
     localStorage.setItem('dayflow_token', data.token);
     setUser(data.user);
     return data;
@@ -57,6 +60,7 @@ export function AuthProvider({ children }) {
     } catch (err) {
       // Ignore logout API error
     } finally {
+      localStorage.removeItem('token');
       localStorage.removeItem('dayflow_token');
       setUser(null);
     }

@@ -61,3 +61,13 @@ export async function handleProtectedAdminDemo(req, res) {
     user: req.user
   });
 }
+
+export async function handleAdminUpdateEmployee(req, res, next) {
+  try {
+    const { id } = req.params;
+    const updatedProfile = await AuthService.updateUserProfileByAdmin(id, req.body);
+    return sendSuccess(res, { user: updatedProfile }, 'Employee record updated successfully', 200);
+  } catch (error) {
+    next(error);
+  }
+}

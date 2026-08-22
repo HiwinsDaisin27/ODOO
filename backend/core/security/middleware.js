@@ -39,3 +39,6 @@ export function requireRole(allowedRoles = []) {
     next();
   };
 }
+
+// Alias middleware for Agent 2 / 3 compatibility
+export const verifyTokenMiddleware = authenticateToken;

@@ -58,6 +58,7 @@ export class AuthService {
       id: userId,
       employeeId: employeeId.trim(),
       email: email.toLowerCase().trim(),
+      name: `${derivedFirstName} ${derivedLastName}`.trim(),
       role: userRole,
       isEmailVerified: false
     };
@@ -79,9 +80,11 @@ export class AuthService {
     }
 
     const user = db.prepare(`
-      SELECT id, employee_id, email, password_hash, role, is_email_verified
-      FROM users
-      WHERE email = ?
+      SELECT u.id, u.employee_id, u.email, u.password_hash, u.role, u.is_email_verified,
+             p.first_name, p.last_name
+      FROM users u
+      LEFT JOIN employee_profiles p ON u.id = p.user_id
+      WHERE u.email = ?
     `).get(email.toLowerCase().trim());
 
     if (!user) {
@@ -93,10 +96,13 @@ export class AuthService {
       throw { name: 'UnauthorizedError', message: 'Invalid email or password' };
     }
 
+    const name = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.email.split('@')[0];
+
     const userPayload = {
       id: user.id,
       employeeId: user.employee_id,
       email: user.email,
+      name,
       role: user.role,
       isEmailVerified: Boolean(user.is_email_verified)
     };
@@ -130,7 +136,9 @@ export class AuthService {
 
     const result = db.prepare(`
       SELECT u.id, u.employee_id as employeeId, u.email, u.role, u.is_email_verified as isEmailVerified,
-             p.first_name as firstName, p.last_name as lastName, p.department, p.designation, p.phone, p.address, p.avatar_url as avatarUrl
+             p.first_name as firstName, p.last_name as lastName,
+             (p.first_name || ' ' || p.last_name) as name,
+             p.department, p.designation, p.phone, p.address, p.avatar_url as avatarUrl
       FROM users u
       LEFT JOIN employee_profiles p ON u.id = p.user_id
       WHERE u.id = ?
@@ -142,5 +150,35 @@ export class AuthService {
 
     result.isEmailVerified = Boolean(result.isEmailVerified);
     return result;
+  }
+
+  static async updateUserProfileByAdmin(userId, updates = {}) {
+    const db = getDb();
+
+    const { role, department, designation, phone, address, firstName, lastName } = updates;
+
+    if (role) {
+      const validRoles = ['EMPLOYEE', 'HR', 'ADMIN'];
+      if (validRoles.includes(role.toUpperCase())) {
+        db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role.toUpperCase(), userId);
+      }
+    }
+
+    const profileUpdates = [];
+    const params = [];
+
+    if (department !== undefined) { profileUpdates.push('department = ?'); params.push(department); }
+    if (designation !== undefined) { profileUpdates.push('designation = ?'); params.push(designation); }
+    if (phone !== undefined) { profileUpdates.push('phone = ?'); params.push(phone); }
+    if (address !== undefined) { profileUpdates.push('address = ?'); params.push(address); }
+    if (firstName !== undefined) { profileUpdates.push('first_name = ?'); params.push(firstName); }
+    if (lastName !== undefined) { profileUpdates.push('last_name = ?'); params.push(lastName); }
+
+    if (profileUpdates.length > 0) {
+      params.push(userId);
+      db.prepare(`UPDATE employee_profiles SET ${profileUpdates.join(', ')} WHERE user_id = ?`).run(...params);
+    }
+
+    return this.getUserProfile(userId);
   }
 }

@@ -1,7 +1,7 @@
 const API_BASE_URL = '/api/v1';
 
 export async function apiRequest(endpoint, options = {}) {
-  const token = localStorage.getItem('dayflow_token');
+  const token = localStorage.getItem('token') || localStorage.getItem('dayflow_token');
 
   const headers = {
     'Content-Type': 'application/json',
@@ -19,6 +19,7 @@ export async function apiRequest(endpoint, options = {}) {
   if (!response.ok || !data.success) {
     if (response.status === 401) {
       // Clear token on 401
+      localStorage.removeItem('token');
       localStorage.removeItem('dayflow_token');
     }
     const errorMessage = data.error?.message || data.message || 'API Request failed';

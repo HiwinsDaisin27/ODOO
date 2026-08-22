@@ -120,4 +120,24 @@ describe('Dayflow Agent 1 — Authentication & Security Test Suite', () => {
     const userProfile = await AuthService.getUserProfile(signup.user.id);
     assert.equal(userProfile.isEmailVerified, true);
   });
+
+  it('7. Admin should be able to update employee department and designation in real-time', async () => {
+    const loginRes = await AuthService.loginUser({
+      email: 'employee@dayflow.hr',
+      password: 'Password123!'
+    });
+
+    const updated = await AuthService.updateUserProfileByAdmin(loginRes.user.id, {
+      department: 'Lead Architecture',
+      designation: 'Senior Lead Specialist'
+    });
+
+    assert.equal(updated.department, 'Lead Architecture');
+    assert.equal(updated.designation, 'Senior Lead Specialist');
+
+    // Fetch profile dynamically
+    const freshProfile = await AuthService.getUserProfile(loginRes.user.id);
+    assert.equal(freshProfile.department, 'Lead Architecture');
+    assert.equal(freshProfile.designation, 'Senior Lead Specialist');
+  });
 });
